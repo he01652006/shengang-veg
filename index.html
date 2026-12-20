@@ -132,7 +132,18 @@ pre.ord{white-space:pre-wrap;background:var(--g2);border-radius:16px;padding:14p
 @media(prefers-reduced-motion:no-preference){.add,.go{transition:transform .12s}.add:active,.go:active{transform:scale(.97)}}
 @media(max-width:520px){.p .pic{margin-left:0;width:100%}.pn{font-size:17px;gap:12px}.pn .th{width:50px;height:50px}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};if(!Object.values)Object.values=function(o){return Object.keys(o).map(function(k){return o[k]})};if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s=c+s;return s.slice(-Math.max(n,String(this).length))};if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return [].concat.apply([],this.map(f,t))};if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(kv){o[kv[0]]=kv[1]});return o};
+
+new MutationObserver(() => {
+  var _a;
+  for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+    let i = 0, p = c;
+    while (p = p.previousElementSibling) i += p.colSpan;
+    c.dataset.l = ((_a = c.closest("table").rows[0].cells[i]) == null ? void 0 : _a.textContent) || "";
+  }
+}).observe(document, { childList: true, subtree: true });
+</script>
 </head>
 <body>
 <button id="cartBtn" type="button" aria-label="打開購物車"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21.5 7H6"/></svg><span>購物車</span><b id="cartN">0</b></button>
@@ -206,515 +217,1432 @@ pre.ord{white-space:pre-wrap;background:var(--g2);border-radius:16px;padding:14p
 </aside>
 
 <script>
-// GitHub Pages + Firebase 版：商品、單位、訂單存在 Firestore；管理員用 Firebase 帳號登入。
-// window.claude.use('db'|'user'|'assets') 介面給主程式用（跟 claude.ai 版一樣的呼叫方式）。
-(function(){
-const CFG={apiKey:"AIzaSyBY-8P-R1qYEYuBqr8G-6Q5U1E7TBmnrbA",authDomain:"shengang-veg.firebaseapp.com",projectId:"shengang-veg",storageBucket:"shengang-veg.firebasestorage.app",messagingSenderId:"188595428125",appId:"1:188595428125:web:0a60ac6a1953f131695ff4"};
-const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
-let S=null,fs=null,auth=null,user=null,authSubs=[],authOk;const authP=new Promise(r=>authOk=r);
-const sdkP=(window.SG_FB_SDK?Promise.resolve(window.SG_FB_SDK):Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]).then(([a,f,u])=>({...a,...f,...u})))
- .then(sdk=>{S=sdk;const app=S.initializeApp(CFG);fs=S.getFirestore(app);auth=S.getAuth(app);
-  S.onAuthStateChanged(auth,u=>{user=u||null;authOk();authSubs.forEach(f=>{try{f(user)}catch(e){}})});return true})
- .catch(e=>{console.error('Firebase 載入失敗',e);return false});
-const ready=()=>sdkP.then(ok=>{if(!ok)throw new Error('連不上資料庫，請檢查網路');return authP});
-const wrapSnap=d=>({id:d.id,exists:d.exists(),data:()=>d.data()});
-const errMsg=e=>{const c=String(e&&(e.code||e.message)||'');return /permission/i.test(c)?'permission-denied：請先用管理員帳號登入':c};
-const db={
- collection(name){return{onSnapshot(cb,err){let un=null,stop=false;
-  const attach=()=>{if(stop)return;if(un){un();un=null}
-   if(name==='orders'&&!user){return}
-   un=S.onSnapshot(S.collection(fs,name),s=>cb({docs:s.docs.map(wrapSnap)}),e=>{if(name!=='orders')err&&err(e)})};
-  ready().then(()=>{attach();if(name==='orders')authSubs.push(attach)}).catch(e=>err&&err(e));
-  return()=>{stop=true;if(un)un()}}}},
- doc(path){const[col,id]=path.split('/');return{
-  async get(){await ready();if(col==='orders'&&!user)return{exists:false,data:()=>({})};return wrapSnap(await S.getDoc(S.doc(fs,col,id)))},
-  async set(data){await ready();data=JSON.parse(JSON.stringify(data));
-   if(col==='orders'&&!user){await S.addDoc(S.collection(fs,'orders'),{list:(data.list||[]).slice(-1),at:Date.now()});return}
-   if(!user)throw new Error('請先在管理頁上方登入管理員帳號');
-   try{await S.setDoc(S.doc(fs,col,id),data)}catch(e){throw new Error(errMsg(e))}},
-  async update(data){await ready();data=JSON.parse(JSON.stringify(data));if(!user)throw new Error('請先登入');await S.updateDoc(S.doc(fs,col,id),data)}}}
+var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
 };
-const customer={id:()=>{let v='';try{v=localStorage.getItem('sg_cid')||''}catch(e){}if(!v){v='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('sg_cid',v)}catch(e){}}return v}};
-window.claude={use:n=>n==='db'?Promise.resolve(db):n==='user'?Promise.resolve(customer):Promise.resolve(null)};
-window.SG_FB={
- ready,
- user:()=>user,
- onUser(f){authSubs.push(f);ready().then(()=>f(user)).catch(()=>{})},
- async login(email,pw){await ready();try{await S.signInWithEmailAndPassword(auth,email,pw)}catch(e){const c=String(e&&e.code||'');throw new Error(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Email 或密碼錯誤':/too-many/.test(c)?'嘗試太多次，請稍後再試':'登入失敗：'+c)}},
- async logout(){await ready();await S.signOut(auth)}
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
 };
+(function() {
+  const CFG = { apiKey: "AIzaSyBY-8P-R1qYEYuBqr8G-6Q5U1E7TBmnrbA", authDomain: "shengang-veg.firebaseapp.com", projectId: "shengang-veg", storageBucket: "shengang-veg.firebasestorage.app", messagingSenderId: "188595428125", appId: "1:188595428125:web:0a60ac6a1953f131695ff4" };
+  const V = "13.5.1", B = "https://www.gstatic.com/firebasejs/" + V + "/";
+  let S = null, fs = null, auth = null, user = null, authSubs = [], authOk;
+  const authP = new Promise((r) => authOk = r);
+  const sdkP = (window.SG_FB_SDK ? Promise.resolve(window.SG_FB_SDK) : Promise.resolve().then(() => {
+    const imp = new Function("u", "return import(u)");
+    return Promise.all([imp(B + "firebase-app.js"), imp(B + "firebase-firestore.js"), imp(B + "firebase-auth.js")]);
+  }).then(([a, f, u]) => __spreadValues(__spreadValues(__spreadValues({}, a), f), u))).then((sdk) => {
+    S = sdk;
+    const app = S.initializeApp(CFG);
+    fs = S.getFirestore(app);
+    auth = S.getAuth(app);
+    S.onAuthStateChanged(auth, (u) => {
+      user = u || null;
+      authOk();
+      authSubs.forEach((f) => {
+        try {
+          f(user);
+        } catch (e) {
+        }
+      });
+    });
+    return true;
+  }).catch((e) => {
+    console.error("Firebase 載入失敗", e);
+    return false;
+  });
+  const ready = () => sdkP.then((ok) => {
+    if (!ok) throw new Error("連不上資料庫，請檢查網路");
+    return authP;
+  });
+  const wrapSnap = (d) => ({ id: d.id, exists: d.exists(), data: () => d.data() });
+  const errMsg = (e) => {
+    const c = String(e && (e.code || e.message) || "");
+    return /permission/i.test(c) ? "permission-denied：請先用管理員帳號登入" : c;
+  };
+  const db = {
+    collection(name) {
+      return { onSnapshot(cb, err) {
+        let un = null, stop = false;
+        const attach = () => {
+          if (stop) return;
+          if (un) {
+            un();
+            un = null;
+          }
+          if (name === "orders" && !user) {
+            return;
+          }
+          un = S.onSnapshot(S.collection(fs, name), (s) => cb({ docs: s.docs.map(wrapSnap) }), (e) => {
+            if (name !== "orders") err && err(e);
+          });
+        };
+        ready().then(() => {
+          attach();
+          if (name === "orders") authSubs.push(attach);
+        }).catch((e) => err && err(e));
+        return () => {
+          stop = true;
+          if (un) un();
+        };
+      } };
+    },
+    doc(path) {
+      const [col, id] = path.split("/");
+      return {
+        get() {
+          return __async(this, null, function* () {
+            yield ready();
+            if (col === "orders" && !user) return { exists: false, data: () => ({}) };
+            return wrapSnap(yield S.getDoc(S.doc(fs, col, id)));
+          });
+        },
+        set(data) {
+          return __async(this, null, function* () {
+            yield ready();
+            data = JSON.parse(JSON.stringify(data));
+            if (col === "orders" && !user) {
+              yield S.addDoc(S.collection(fs, "orders"), { list: (data.list || []).slice(-1), at: Date.now() });
+              return;
+            }
+            if (!user) throw new Error("請先在管理頁上方登入管理員帳號");
+            try {
+              yield S.setDoc(S.doc(fs, col, id), data);
+            } catch (e) {
+              throw new Error(errMsg(e));
+            }
+          });
+        },
+        update(data) {
+          return __async(this, null, function* () {
+            yield ready();
+            data = JSON.parse(JSON.stringify(data));
+            if (!user) throw new Error("請先登入");
+            yield S.updateDoc(S.doc(fs, col, id), data);
+          });
+        }
+      };
+    }
+  };
+  const customer = { id: () => {
+    let v = "";
+    try {
+      v = localStorage.getItem("sg_cid") || "";
+    } catch (e) {
+    }
+    if (!v) {
+      v = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try {
+        localStorage.setItem("sg_cid", v);
+      } catch (e) {
+      }
+    }
+    return v;
+  } };
+  window.claude = { use: (n) => n === "db" ? Promise.resolve(db) : n === "user" ? Promise.resolve(customer) : Promise.resolve(null) };
+  window.SG_FB = {
+    ready,
+    user: () => user,
+    onUser(f) {
+      authSubs.push(f);
+      ready().then(() => f(user)).catch(() => {
+      });
+    },
+    login(email, pw) {
+      return __async(this, null, function* () {
+        yield ready();
+        try {
+          yield S.signInWithEmailAndPassword(auth, email, pw);
+        } catch (e) {
+          const c = String(e && e.code || "");
+          throw new Error(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c) ? "Email 或密碼錯誤" : /too-many/.test(c) ? "嘗試太多次，請稍後再試" : "登入失敗：" + c);
+        }
+      });
+    },
+    logout() {
+      return __async(this, null, function* () {
+        yield ready();
+        yield S.signOut(auth);
+      });
+    }
+  };
 })();
-
 </script>
 <script>
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+var _a, _b, _c, _d;
 {
-/* ====== 店家設定：請改成你自己的資料 ====== */
-const SHOP={
- name:'伸港鄉鮮蔬訂購',
- phone:'0953-699-172',          // 例如 '04-7980000'，空白則顯示「待設定」
- line:'@626ytmyx',           // LINE 官方帳號 ID，例如 '@shengangveg'
- // 運費 = 商品總價 × 費率；from 為「滿多少元」起適用
- feeTiers:[{from:0,rate:.10}],  // 一律收總價 10% 運費（ALLEN 2026-12-20）
- open:'14:00',      // 每日開放下單時間
- cutoff:'20:00',    // 每日截止下單時間
- slots:['14:00–15:00','15:00–16:00','16:00–17:00','17:00–18:00','18:00–19:00','19:00–20:00'],  // 送達時段
- days:7              // 可選幾天內送達（從隔天起算）
-};
-const VILLAGES=['大同村','新港村','什股村','蚵寮村','全興村','溪底村','泉州村','泉厝村','汴頭村','七嘉村','定興村','海尾村','埤墘村','曾家村'];
-const CATS=[['all','全部商品'],['leaf','葉菜'],['root','根莖瓜果'],['mush','菇類・豆腐'],['herb','蔥薑蒜辛香'],['egg','蛋品'],['dry','乾貨・加工'],['meat','肉品']];
-const GUIDE={
- all:'每天清晨採收，依當日產量上架。<b>葉菜類</b>建議兩天內食用完畢；<b>根莖瓜果</b>可冷藏保存一週。',
- leaf:'<b>皇宮菜</b>適合薑絲清炒；<b>青江菜</b>是湯麵的好搭檔；<b>小白菜</b>快炒、煮湯都合適；<b>茼蒿</b>是火鍋必備。',
- root:'<b>高麗菜</b>、<b>白蘿蔔</b>冬天最甜；<b>番茄</b>常溫放熟再冰更好吃。',
- mush:'菇類請冷藏，料理前再清洗；<b>板豆腐</b>當天食用最佳。',
- herb:'<b>青蔥</b>洗淨切段冷凍可保存一個月；<b>老薑</b>放通風處即可。',
- egg:'在地雞蛋每日集蛋，請冷藏保存。'
-};
-// kind 決定插圖：leaf, cab, root, tom, gourd, mush, tofu, onion, egg, rice, corn, pepper
-const P=[
- ['V203','leaf','高麗菜(初秋)','',null,'cab','#8fcf7a',['斤', '顆'],'V203'],
- ['V519','leaf','大陸妹 (大A菜)','',null,'leaf','#8bd36b',['斤', '顆'],'V519'],
- ['V206','leaf','菠菜','',null,'leaf','#2f8a4c',['斤', '把'],'V206'],
- ['V232','leaf','地瓜葉菜 (撕清)','',null,'leaf','#3f9f5a',['斤'],'V232'],
- ['V132','root','洋芋(馬鈴薯)(進口.大)','',null,'onion','#d8b47a',['斤', '粒'],'V132'],
- ['V120','root','紅蘿蔔','',null,'root','#f07b2d',['斤', '條'],'V120'],
- ['V121','root','白蘿蔔(台)','',null,'root','#efe9dc',['斤', '條'],'V121'],
- ['V122','root','白蘿蔔(手工.切片)','',null,'root','#efe9dc',['斤'],'V122'],
- ['V309','root','黃地瓜','',null,'root','#c98a4b',['斤', '粒'],'V309'],
- ['V4022','root','泰國蘆筍(去皮)','',null,'corn','#7fb85a',['斤'],'V4022'],
- ['V508','root','玉米條(去皮)','',null,'corn','#f2c94c',['斤', '條'],'V508'],
- ['nmxvlezsk','root','牛番茄 2兩','',null,'tom','#e2483d',['斤', '粒'],''],
- ['V5074','root','牛番茄 4兩','',null,'tom','#e2483d',['斤', '粒'],'V5074'],
- ['V129','root','青椒','',null,'pepper','#3f9f45',['斤', '條'],'V129'],
- ['V130','root','紅甜椒','',null,'pepper','#d9362b',['斤', '條'],'V130'],
- ['V131','root','黃甜椒','',null,'pepper','#f2c230',['斤', '條'],'V131'],
- ['V4253','mush','鴻禧菇(日)','',null,'mush','#d8c3a1',['包'],'V4253'],
- ['V4243','mush','美白菇(日)','',null,'mush','#f1ece0',['包'],'V4243'],
- ['V418','mush','鮮香菇(中)','',null,'mush','#8a5a3b',['斤', '朵'],'V418'],
- ['V4252','mush','杏仁菇(B)','',null,'mush','#e6d6b8',['斤'],'V4252'],
- ['V511','mush','木耳','',null,'mush','#3b2e2a',['斤'],'V511'],
- ['V512','mush','木耳絲','',null,'mush','#3b2e2a',['斤'],'V512'],
- ['N342','mush','炸豆皮','',null,'tofu','#e0b062',['條'],'N342'],
- ['V544','mush','中華豆腐(非基改)','',null,'tofu','#f6f1e3',['盒'],'V544'],
- ['V546','mush','雞蛋豆腐','',null,'tofu','#f4dc8a',['盒'],'V546'],
- ['W1068','mush','蒟蒻塊(小白板)','',null,'tofu','#e9e6df',['包'],'W1068'],
- ['V104','herb','蒜末','',null,'onion','#f1ece0',['斤'],'V104'],
- ['V103','herb','蒜仁','',null,'onion','#f1ece0',['斤'],'V103'],
- ['V117','herb','洋蔥(進口.大)','',null,'onion','#c98a4b',['斤'],'V117'],
- ['V101','herb','蔥','',null,'leaf','#3fa55e',['斤'],'V101'],
- ['V1021','herb','蔥花','',null,'leaf','#3fa55e',['斤'],'V1021'],
- ['N435','egg','洗選蛋','',null,'egg','#f2dcc0',['盒'],'N435'],
- ['N433','egg','皮蛋','',null,'egg','#5b4a3a',['顆'],'N433'],
- ['N434','egg','鹹蛋','',null,'egg','#e8eef0',['顆'],'N434'],
- ['N339','dry','蝦米','',null,'rice','#f0a070',['斤'],'N339'],
- ['N321','dry','油蔥酥(600g)','',null,'rice','#d9a35a',['包'],'N321'],
- ['N213','dry','愛之花生麵筋','',null,'rice','#e8c27a',['罐'],'N213'],
- ['W231','meat','三層肉','',null,'meat','#e9967a',['斤'],'W231'],
- ['W230','meat','赤肉絲','',null,'meat','#c9584a',['斤'],'W230'],
- ['W233','meat','絞肉','',null,'meat','#d56b5a',['斤'],'W233'],
- ['W2725','meat','雞腿-去骨','',null,'meat','#f0b48a',['斤'],'W2725'],
- ['W2472','meat','老鼠肉','',null,'meat','#c9584a',['斤'],'W2472'],
- ['W249','meat','胛心肉','',null,'meat','#d56b5a',['斤'],'W249'],
- ['V304','root','絲瓜','',null,'gourd','#5f9e4b',['斤', '條'],'V304']
-].map((a,i)=>({id:a[0],code:a[8]??a[0],cat:a[1],name:a[2],unit:a[3],units:a[7]||[],price:null,kind:a[5],col:a[6],tip:'',tag:'',on:true,ord:i*10}));
-const CATALOG_AT=1797751403000; // 12/20 換成出貨單正式品項，這之前的範例資料不顯示
-const KINDS=['leaf','cab','root','tom','gourd','corn','pepper','onion','mush','tofu','egg','rice','meat'];
-const KIND_BY_CAT={leaf:['leaf','#4aa860'],root:['root','#f07b2d'],mush:['mush','#d8c3a1'],herb:['onion','#3fa55e'],egg:['egg','#f2dcc0'],dry:['rice','#e8c27a'],meat:['meat','#c9584a']};
-let PROD=P.map(p=>({...p}));
-let byId=Object.fromEntries(PROD.map(p=>[p.id,p]));
-function applyProducts(docs){
- const base=Object.fromEntries(P.map(p=>[p.id,{...p}]));
- docs.forEach(d=>{const x=d.data(),id=d.id;if(id==='_units'){if(x&&Array.isArray(x.list)){const l=x.list.filter(u=>typeof u==='string'&&u.trim()).map(u=>u.trim().slice(0,6));if(l.length)UNITS=[...new Set(l)]}return}if(x&&x.del===true){delete base[id];return}if(!base[id]&&(+x.at||0)<CATALOG_AT)return;const b=base[id]||{id,cat:'leaf',kind:'leaf',col:'#4aa860',tag:'',ord:1000+(+x.at||0)/1e12};
-  const cat=CATS.some(c=>c[0]===x.cat&&c[0]!=='all')?x.cat:b.cat,k=KIND_BY_CAT[cat];
-  base[id]={...b,cat,name:String(x.name??b.name??'').slice(0,40),code:String(x.code??b.code??'').slice(0,20),units:Array.isArray(x.units)?x.units.filter(u=>typeof u==='string').slice(0,12):(b.units||[]),unit:String(x.unit??b.unit??'').slice(0,40),tip:String(x.tip??b.tip??'').slice(0,80),
-   price:typeof x.price==='number'&&x.price>=0?x.price:null,on:x.on!==false,img:typeof x.img==='string'&&(/^[A-Za-z0-9_-]{1,80}$/.test(x.img)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.img))?x.img:'',
-   ord:typeof x.ord==='number'&&isFinite(x.ord)?x.ord:b.ord,kind:KINDS.includes(b.kind)&&base[id]===b?b.kind:(P.some(p=>p.id===id)?b.kind:k[0]),col:/^#[0-9a-f]{6}$/i.test(b.col)?b.col:k[1]}});
- PROD=Object.values(base).sort((a,b)=>a.ord-b.ord);byId=Object.fromEntries(PROD.map(p=>[p.id,p]));
-}
-
-function art(k,c){
- if(!KINDS.includes(k))k='leaf';if(!/^#[0-9a-f]{6}$/i.test(c))c='#4aa860';
- const s={
- leaf:`<path d="M50 92C22 80 14 46 32 14c14 22 26 44 18 78z" fill="${c}"/><path d="M50 92C78 80 86 46 68 14 54 36 42 58 50 92z" fill="${c}" opacity=".8"/><path d="M50 92C40 64 46 34 50 6c4 28 10 58 0 86z" fill="${c}" opacity=".95"/><path d="M50 92V20M50 60l-12-14M50 48l12-14" stroke="#eaf7e4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="40" y="78" width="20" height="8" rx="3" fill="#e8432a"/>`,
- cab:`<circle cx="50" cy="54" r="38" fill="${c}"/><path d="M50 16a38 38 0 0 1 0 76" fill="#000" opacity=".08"/><path d="M50 92C30 70 30 36 50 18M50 92C70 70 70 36 50 18M20 50c20 6 40 6 60 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`,
- root:`<path d="M38 22h24L54 94q-4 6-8 0z" fill="${c}"/><path d="M50 22h12L54 94q-2 3-4 3z" fill="#000" opacity=".1"/><path d="M44 40h8M46 58h8M47 74h6" stroke="#000" opacity=".15" stroke-width="2"/><path d="M50 22C40 4 30 6 32 12M50 22c2-16 12-18 14-12M50 22c-2-14-8-18-8-18" stroke="#3fa55e" stroke-width="5" fill="none" stroke-linecap="round"/>`,
- tom:`<circle cx="50" cy="56" r="34" fill="${c}"/><path d="M50 22a34 34 0 0 1 0 68" fill="#000" opacity=".12"/><circle cx="38" cy="44" r="7" fill="#fff" opacity=".35"/><path d="M38 24l12 6 12-6-6 10h-12z" fill="#2f8a4c"/>`,
- gourd:`<rect x="16" y="40" width="72" height="22" rx="11" transform="rotate(-30 50 50)" fill="${c}"/><rect x="16" y="51" width="72" height="11" rx="5" transform="rotate(-30 50 50)" fill="#000" opacity=".12"/><circle cx="82" cy="24" r="5" fill="#f6c945"/>`,
- corn:`<rect x="36" y="14" width="28" height="74" rx="14" fill="${c}"/><path d="M50 14a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14z" fill="#000" opacity=".1"/><path d="M30 92c-6-30 0-56 12-70 0 30 2 50 8 70zM70 92c6-30 0-56-12-70 0 30-2 50-8 70z" fill="#57b86f"/>`,
- pepper:`<path d="M26 40c0-14 48-14 48 0 0 30-8 52-24 52S26 70 26 40z" fill="${c}"/><path d="M50 30c14 0 24 4 24 10 0 30-8 52-24 52z" fill="#000" opacity=".12"/><path d="M50 30V14h8" stroke="#2a6b2e" stroke-width="6" fill="none" stroke-linecap="round"/>`,
- onion:`<path d="M50 26c22 14 32 30 30 46-2 14-14 22-30 22S22 86 20 72c-2-16 8-32 30-46z" fill="${c}"/><path d="M50 26c22 14 32 30 30 46-2 14-14 22-30 22z" fill="#000" opacity=".1"/><path d="M50 30V6M44 28l-8-20M56 28l8-20" stroke="#3fa55e" stroke-width="5" stroke-linecap="round"/>`,
- mush:`<path d="M14 52c0-24 16-38 36-38s36 14 36 38z" fill="${c}"/><path d="M50 14c20 0 36 14 36 38H50z" fill="#000" opacity=".12"/><rect x="40" y="50" width="20" height="40" rx="8" fill="#f8f2e4"/><rect x="50" y="50" width="10" height="40" rx="5" fill="#000" opacity=".08"/>`,
- tofu:`<path d="M16 40l34-14 34 14v32L50 88 16 72z" fill="${c}"/><path d="M50 54l34-14v32L50 88z" fill="#000" opacity=".1"/><path d="M16 40l34 14 34-14" stroke="#d8cfb6" stroke-width="2" fill="none"/>`,
- egg:`<ellipse cx="38" cy="58" rx="20" ry="26" fill="${c}"/><ellipse cx="64" cy="60" rx="20" ry="26" fill="#fff6e8"/><path d="M64 34a20 26 0 0 1 0 52" fill="#000" opacity=".08"/><ellipse cx="32" cy="48" rx="5" ry="8" fill="#fff" opacity=".5"/>`,
- meat:`<path d="M18 50c0-20 18-32 40-30 18 2 28 14 26 30-2 18-18 28-38 28S18 68 18 50z" fill="${c}"/><path d="M30 46c6-10 22-14 34-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="62" cy="58" r="7" fill="#fff" opacity=".85"/>`,
- rice:`<path d="M24 24h52l6 66H18z" fill="${c}"/><path d="M50 24h26l6 66H50z" fill="#000" opacity=".07"/><rect x="30" y="46" width="40" height="22" rx="4" fill="#3fa55e"/><text x="50" y="62" text-anchor="middle" font-size="14" fill="#fff" font-weight="900">米</text><path d="M24 24l8-10h36l8 10" fill="#e6dfcc"/>`
- }[k];
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="#000" opacity=".12"/>${s}</svg>`;
-}
-
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nt=n=>'NT$'+n.toLocaleString('zh-TW');
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-let UNITS=['斤', '兩', '把', '包', '盒', '粒', '條', '罐', '顆', '朵'];
-const unitsOf=p=>{const u=(p&&p.units||[]).filter(x=>UNITS.includes(x));return u.length?u:UNITS};
-const defU=p=>p&&p.units&&p.units.length?unitsOf(p)[0]:/把/.test(p.unit||'')?'把':/兩/.test(p.unit||'')?'兩':'斤';
-let cart=store.get('sg_cart',{});
-for(const k in cart){const v=cart[k];if(typeof v==='number')cart[k]={q:v,u:byId[k]?defU(byId[k]):'斤'};else if(!v||typeof v!=='object'||typeof v.u!=='string')delete cart[k]}
-let cat='all',view='cart',lastOrder=null;
-let db=null,uid=null;
-
-/* ---- 商店 ---- */
-$('#ftCut').textContent=`隨時可下單：${SHOP.cutoff} 前下單最快隔天送達，${SHOP.cutoff} 後最快後天；送達時段 14:00～20:00。`;
-$('#ftContact').innerHTML=`訂單確認電話：${SHOP.phone?`<a href="tel:${esc(SHOP.phone.replace(/\D/g,''))}">${esc(SHOP.phone)}</a>`:'待設定'}<br>LINE：${SHOP.line?`<a href="https://line.me/R/ti/p/${encodeURIComponent(SHOP.line)}" target="_blank" rel="noopener">${esc(SHOP.line)}（加好友）</a>`:'待設定'}`;
-function renderCats(){$('#cats').innerHTML=CATS.map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${k===cat}">${n}（${PROD.filter(p=>p.on&&(k==='all'||p.cat===k)).length}）</button>`).join('')}
-renderCats();
-
-const imgSrc=v=>v.startsWith('data:')?v:'/_blob/'+v;
-const pic=(p,cls)=>p.img?`<img class="${cls||''}" src="${imgSrc(p.img)}" alt="${esc(p.name)}" loading="lazy">`:art(p.kind,p.col);
-const priceHTML=v=>v==null?'':`<div class="price">${nt(v)}</div>`;
-const money=v=>v==null?'':nt(v);
-const opened=new Set();
-function card(p){
- const c=cart[p.id],o=opened.has(p.id);
- return `<article class="p${o?' open':''}"><div class="row">
+  let applyProducts2 = function(docs) {
+    const base = Object.fromEntries(P.map((p) => [p.id, __spreadValues({}, p)]));
+    docs.forEach((d) => {
+      var _a2, _b2, _c2, _d2, _e, _f, _g, _h;
+      const x = d.data(), id = d.id;
+      if (id === "_units") {
+        if (x && Array.isArray(x.list)) {
+          const l = x.list.filter((u) => typeof u === "string" && u.trim()).map((u) => u.trim().slice(0, 6));
+          if (l.length) UNITS = [...new Set(l)];
+        }
+        return;
+      }
+      if (x && x.del === true) {
+        delete base[id];
+        return;
+      }
+      if (!base[id] && (+x.at || 0) < CATALOG_AT) return;
+      const b = base[id] || { id, cat: "leaf", kind: "leaf", col: "#4aa860", tag: "", ord: 1e3 + (+x.at || 0) / 1e12 };
+      const cat2 = CATS.some((c) => c[0] === x.cat && c[0] !== "all") ? x.cat : b.cat, k = KIND_BY_CAT[cat2];
+      base[id] = __spreadProps(__spreadValues({}, b), {
+        cat: cat2,
+        name: String((_b2 = (_a2 = x.name) != null ? _a2 : b.name) != null ? _b2 : "").slice(0, 40),
+        code: String((_d2 = (_c2 = x.code) != null ? _c2 : b.code) != null ? _d2 : "").slice(0, 20),
+        units: Array.isArray(x.units) ? x.units.filter((u) => typeof u === "string").slice(0, 12) : b.units || [],
+        unit: String((_f = (_e = x.unit) != null ? _e : b.unit) != null ? _f : "").slice(0, 40),
+        tip: String((_h = (_g = x.tip) != null ? _g : b.tip) != null ? _h : "").slice(0, 80),
+        price: typeof x.price === "number" && x.price >= 0 ? x.price : null,
+        on: x.on !== false,
+        img: typeof x.img === "string" && (/^[A-Za-z0-9_-]{1,80}$/.test(x.img) || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.img)) ? x.img : "",
+        ord: typeof x.ord === "number" && isFinite(x.ord) ? x.ord : b.ord,
+        kind: KINDS.includes(b.kind) && base[id] === b ? b.kind : P.some((p) => p.id === id) ? b.kind : k[0],
+        col: /^#[0-9a-f]{6}$/i.test(b.col) ? b.col : k[1]
+      });
+    });
+    PROD = Object.values(base).sort((a, b) => a.ord - b.ord);
+    byId = Object.fromEntries(PROD.map((p) => [p.id, p]));
+  }, art2 = function(k, c) {
+    if (!KINDS.includes(k)) k = "leaf";
+    if (!/^#[0-9a-f]{6}$/i.test(c)) c = "#4aa860";
+    const s = {
+      leaf: `<path d="M50 92C22 80 14 46 32 14c14 22 26 44 18 78z" fill="${c}"/><path d="M50 92C78 80 86 46 68 14 54 36 42 58 50 92z" fill="${c}" opacity=".8"/><path d="M50 92C40 64 46 34 50 6c4 28 10 58 0 86z" fill="${c}" opacity=".95"/><path d="M50 92V20M50 60l-12-14M50 48l12-14" stroke="#eaf7e4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="40" y="78" width="20" height="8" rx="3" fill="#e8432a"/>`,
+      cab: `<circle cx="50" cy="54" r="38" fill="${c}"/><path d="M50 16a38 38 0 0 1 0 76" fill="#000" opacity=".08"/><path d="M50 92C30 70 30 36 50 18M50 92C70 70 70 36 50 18M20 50c20 6 40 6 60 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`,
+      root: `<path d="M38 22h24L54 94q-4 6-8 0z" fill="${c}"/><path d="M50 22h12L54 94q-2 3-4 3z" fill="#000" opacity=".1"/><path d="M44 40h8M46 58h8M47 74h6" stroke="#000" opacity=".15" stroke-width="2"/><path d="M50 22C40 4 30 6 32 12M50 22c2-16 12-18 14-12M50 22c-2-14-8-18-8-18" stroke="#3fa55e" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+      tom: `<circle cx="50" cy="56" r="34" fill="${c}"/><path d="M50 22a34 34 0 0 1 0 68" fill="#000" opacity=".12"/><circle cx="38" cy="44" r="7" fill="#fff" opacity=".35"/><path d="M38 24l12 6 12-6-6 10h-12z" fill="#2f8a4c"/>`,
+      gourd: `<rect x="16" y="40" width="72" height="22" rx="11" transform="rotate(-30 50 50)" fill="${c}"/><rect x="16" y="51" width="72" height="11" rx="5" transform="rotate(-30 50 50)" fill="#000" opacity=".12"/><circle cx="82" cy="24" r="5" fill="#f6c945"/>`,
+      corn: `<rect x="36" y="14" width="28" height="74" rx="14" fill="${c}"/><path d="M50 14a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14z" fill="#000" opacity=".1"/><path d="M30 92c-6-30 0-56 12-70 0 30 2 50 8 70zM70 92c6-30 0-56-12-70 0 30-2 50-8 70z" fill="#57b86f"/>`,
+      pepper: `<path d="M26 40c0-14 48-14 48 0 0 30-8 52-24 52S26 70 26 40z" fill="${c}"/><path d="M50 30c14 0 24 4 24 10 0 30-8 52-24 52z" fill="#000" opacity=".12"/><path d="M50 30V14h8" stroke="#2a6b2e" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+      onion: `<path d="M50 26c22 14 32 30 30 46-2 14-14 22-30 22S22 86 20 72c-2-16 8-32 30-46z" fill="${c}"/><path d="M50 26c22 14 32 30 30 46-2 14-14 22-30 22z" fill="#000" opacity=".1"/><path d="M50 30V6M44 28l-8-20M56 28l8-20" stroke="#3fa55e" stroke-width="5" stroke-linecap="round"/>`,
+      mush: `<path d="M14 52c0-24 16-38 36-38s36 14 36 38z" fill="${c}"/><path d="M50 14c20 0 36 14 36 38H50z" fill="#000" opacity=".12"/><rect x="40" y="50" width="20" height="40" rx="8" fill="#f8f2e4"/><rect x="50" y="50" width="10" height="40" rx="5" fill="#000" opacity=".08"/>`,
+      tofu: `<path d="M16 40l34-14 34 14v32L50 88 16 72z" fill="${c}"/><path d="M50 54l34-14v32L50 88z" fill="#000" opacity=".1"/><path d="M16 40l34 14 34-14" stroke="#d8cfb6" stroke-width="2" fill="none"/>`,
+      egg: `<ellipse cx="38" cy="58" rx="20" ry="26" fill="${c}"/><ellipse cx="64" cy="60" rx="20" ry="26" fill="#fff6e8"/><path d="M64 34a20 26 0 0 1 0 52" fill="#000" opacity=".08"/><ellipse cx="32" cy="48" rx="5" ry="8" fill="#fff" opacity=".5"/>`,
+      meat: `<path d="M18 50c0-20 18-32 40-30 18 2 28 14 26 30-2 18-18 28-38 28S18 68 18 50z" fill="${c}"/><path d="M30 46c6-10 22-14 34-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="62" cy="58" r="7" fill="#fff" opacity=".85"/>`,
+      rice: `<path d="M24 24h52l6 66H18z" fill="${c}"/><path d="M50 24h26l6 66H50z" fill="#000" opacity=".07"/><rect x="30" y="46" width="40" height="22" rx="4" fill="#3fa55e"/><text x="50" y="62" text-anchor="middle" font-size="14" fill="#fff" font-weight="900">米</text><path d="M24 24l8-10h36l8 10" fill="#e6dfcc"/>`
+    }[k];
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="#000" opacity=".12"/>${s}</svg>`;
+  }, renderCats2 = function() {
+    $("#cats").innerHTML = CATS.map(([k, n]) => `<button type="button" data-c="${k}" aria-pressed="${k === cat}">${n}（${PROD.filter((p) => p.on && (k === "all" || p.cat === k)).length}）</button>`).join("");
+  }, card2 = function(p) {
+    const c = cart[p.id], o = opened.has(p.id);
+    return `<article class="p${o ? " open" : ""}"><div class="row">
  <button type="button" class="pn" data-pv="${p.id}" aria-expanded="${o}"><span class="th">${pic(p)}</span><span class="nm">${esc(p.name)}</span><span class="car" aria-hidden="true">›</span></button>
- ${priceHTML(p.price)}${c?`<button type="button" class="add in" data-a="${p.id}">已加入 ${c.q||0}${c.u}</button>`:`<button type="button" class="add" data-a="${p.id}">加入</button>`}</div>
- ${o?`<div class="pic${p.img?' ph':''}">${pic(p)}</div>${p.tip?`<div class="tip">${esc(p.tip)}</div>`:''}`:''}</article>`;
-}
-function renderGrid(){
- renderCats();
- const q=$('#q').value.trim(),s='';
- let list=PROD.filter(p=>p.on&&(cat==='all'||p.cat===cat)&&(!q||p.name.includes(q)||(p.tip||'').includes(q)));
- if(s){const v=p=>p.price??(s==='lo'?1e9:-1);list=[...list].sort((a,b)=>s==='lo'?v(a)-v(b):v(b)-v(a))}
- const n=CATS.find(c=>c[0]===cat)[1];
- $('#catTitle').textContent=n;$('#crumb').textContent='首頁 › '+n;
- $('#grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">找不到「${esc(q)}」，換個名稱試試看。</p>`;
-}
-const items=()=>Object.entries(cart).filter(([id])=>byId[id]&&byId[id].on).map(([id,c])=>({...byId[id],q:+c.q||0,u:c.u}));
-const amt=i=>i.price!=null&&i.u===defU(i)?Math.round(i.price*i.q):null;
-function totals(){const it=items(),tbd=it.filter(i=>amt(i)==null).length,sub=it.reduce((s,i)=>s+(amt(i)??0),0);const tier=rateFor(sub);const fee=Math.round(sub*tier.rate);return{sub,fee,rate:tier.rate,total:sub+fee,tbd}}
-function rateFor(sub){return SHOP.feeTiers.filter(t=>sub>=t.from).pop()}
-const pct=r=>Math.round(r*100)+'%';
-function saveCart(){store.set('sg_cart',cart);renderGrid();renderCount()}
-let qId=null;
-function addItem(id){const p=byId[id];if(!p)return;qId=id;const c=cart[id];
- $('#qName').textContent=p.name;$('#qPrice').textContent=p.price==null?'送達時會給明細及價格':`價格：${nt(p.price)}／${defU(p)}`;
- {const us=unitsOf(p),cu=c&&us.includes(c.u)?c.u:defU(p);$('#qUnit').innerHTML=us.map(u=>`<option${u===cu?' selected':''}>${u}</option>`).join('')}
- $('#qNum').value=c?c.q:'';$('#qErr').textContent='';$('#qf .go').textContent=c?'更新數量':'加入購物車';
- $('#qBox').hidden=false;setTimeout(()=>$('#qNum').focus(),30)}
-function confirmQ(e){e.preventDefault();const q=+$('#qNum').value;
- if(!(q>0)){$('#qErr').textContent='請輸入數量，例如 1 或 0.5';$('#qNum').focus();return}
- cart[qId]={q:Math.round(q*100)/100,u:$('#qUnit').value};saveCart();$('#qBox').hidden=true;qId=null}
-function rmItem(id){delete cart[id];saveCart();renderDrawer()}
-let lastN=-1;function renderCount(){const n=items().length,b=$('#cartBtn');$('#cartN').textContent=n;if(lastN>=0&&n>lastN){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}lastN=n}
-
-/* ---- 購物車 / 結帳 ---- */
-const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
-function isOpen(){return true} // 12/20 18:01 ALLEN：隨時可下單，送達日期可選；20:00 前最快明天，20:00 後最快後天
-function firstDay(){const n=new Date();return n.getHours()*60+n.getMinutes()>=mins(SHOP.cutoff)?2:1}
-function closedMsg(){const n=new Date();return n.getHours()*60+n.getMinutes()<mins(SHOP.open)?`今天 ${SHOP.open} 開放下單，可以先把菜放進購物車。`:`今天已截止下單，明天 ${SHOP.open} 再開放，可以先把菜放進購物車。`}
-function delivDays(){const n=new Date(),w='日一二三四五六',out=[];const f=firstDay();for(let i=f;i<f+SHOP.days;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i);out.push({i,v:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,t:`${d.getMonth()+1}/${d.getDate()}（${w[d.getDay()]}）`})}return out}
-function dayLabel(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return v;const d=new Date(+m[1],+m[2]-1,+m[3]);return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`}
-function delivDay(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);return{v:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,t:`${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`}}
-function renderDrawer(){
- const b=$('#dBody'),it=items(),t=totals();
- if(view==='done'){$('#dTitle').textContent='訂單已建立';b.innerHTML=doneHTML();return}
- if(view==='form'){$('#dTitle').textContent='填寫配送資料';b.innerHTML=formHTML(t);fillForm();return}
- $('#dTitle').textContent='購物車';
- if(!it.length){b.innerHTML=`<p class="empty">購物車還是空的，<br>去挑點新鮮蔬菜吧。</p><button type="button" class="ghost" id="keep">繼續逛</button>`;return}
- b.innerHTML=it.map(i=>`<div class="li"><div class="mini">${pic(i)}</div><div><div class="n">${esc(i.name)}</div><div class="s">${money(i.price)}</div></div><div class="rt"><div class="qin"><input type="number" inputmode="decimal" min="0" step="0.5" value="${i.q||''}" data-qi="${esc(i.id)}" aria-label="${esc(i.name)}數量"><select data-qu="${esc(i.id)}" aria-label="${esc(i.name)}單位">${unitsOf(i).map(u=>`<option${u===i.u?' selected':''}>${u}</option>`).join('')}</select></div><button type="button" class="rm" data-rm="${esc(i.id)}">刪除</button></div></div>`).join('')+
- `<div id="cSum">${cartSum(t)}</div>`+
- (isOpen()?'':`<p class="hint">${closedMsg()}</p>`)+`<div class="btns"><button type="button" class="go" id="toForm"${isOpen()?'':' disabled'}>下一步：填寫配送資料</button><button type="button" class="ghost" id="keep">繼續逛</button></div>`;
-}
-function cartSum(t){const nx=SHOP.feeTiers.find(x=>x.from>t.sub),gap=nx?nx.from-t.sub:0;return sumHTML(t)+(!t.tbd&&nx?`<p class="hint">再買 <b>${nt(gap)}</b>，運費降為 ${pct(nx.rate)}</p>`:'')}
-function sumHTML(t){
- if(t.tbd)return `<div class="sum">${t.sub?`<span>已標價品項小計</span><span>${nt(t.sub)}</span>`:''}<span>品項</span><span>${t.tbd} 項</span><span class="t">合計</span><span class="t">送達時給明細</span></div><p class="hint">送達時會給明細及價格。運費為總價的 10%。</p>`;
- return `<div class="sum"><span>小計</span><span>${nt(t.sub)}</span><span>運費（${pct(t.rate)}）</span><span>${nt(t.fee)}</span><span class="t">合計</span><span class="t">${nt(t.total)}</span></div>`;
-}
-function formHTML(t){
- const f=store.get('sg_me',{});
- return `<form id="of" novalidate>
+ ${priceHTML(p.price)}${c ? `<button type="button" class="add in" data-a="${p.id}">已加入 ${c.q || 0}${c.u}</button>` : `<button type="button" class="add" data-a="${p.id}">加入</button>`}</div>
+ ${o ? `<div class="pic${p.img ? " ph" : ""}">${pic(p)}</div>${p.tip ? `<div class="tip">${esc(p.tip)}</div>` : ""}` : ""}</article>`;
+  }, renderGrid2 = function() {
+    renderCats2();
+    const q = $("#q").value.trim(), s = "";
+    let list = PROD.filter((p) => p.on && (cat === "all" || p.cat === cat) && (!q || p.name.includes(q) || (p.tip || "").includes(q)));
+    if (s) {
+      const v = (p) => {
+        var _a2;
+        return (_a2 = p.price) != null ? _a2 : s === "lo" ? 1e9 : -1;
+      };
+      list = [...list].sort((a, b) => s === "lo" ? v(a) - v(b) : v(b) - v(a));
+    }
+    const n = CATS.find((c) => c[0] === cat)[1];
+    $("#catTitle").textContent = n;
+    $("#crumb").textContent = "首頁 › " + n;
+    $("#grid").innerHTML = list.length ? list.map(card2).join("") : `<p class="empty">找不到「${esc(q)}」，換個名稱試試看。</p>`;
+  }, totals2 = function() {
+    const it = items(), tbd = it.filter((i) => amt(i) == null).length, sub = it.reduce((s, i) => {
+      var _a2;
+      return s + ((_a2 = amt(i)) != null ? _a2 : 0);
+    }, 0);
+    const tier = rateFor2(sub);
+    const fee = Math.round(sub * tier.rate);
+    return { sub, fee, rate: tier.rate, total: sub + fee, tbd };
+  }, rateFor2 = function(sub) {
+    return SHOP.feeTiers.filter((t) => sub >= t.from).pop();
+  }, saveCart2 = function() {
+    store.set("sg_cart", cart);
+    renderGrid2();
+    renderCount2();
+  }, addItem2 = function(id) {
+    const p = byId[id];
+    if (!p) return;
+    qId = id;
+    const c = cart[id];
+    $("#qName").textContent = p.name;
+    $("#qPrice").textContent = p.price == null ? "送達時會給明細及價格" : `價格：${nt(p.price)}／${defU(p)}`;
+    {
+      const us = unitsOf(p), cu = c && us.includes(c.u) ? c.u : defU(p);
+      $("#qUnit").innerHTML = us.map((u) => `<option${u === cu ? " selected" : ""}>${u}</option>`).join("");
+    }
+    $("#qNum").value = c ? c.q : "";
+    $("#qErr").textContent = "";
+    $("#qf .go").textContent = c ? "更新數量" : "加入購物車";
+    $("#qBox").hidden = false;
+    setTimeout(() => $("#qNum").focus(), 30);
+  }, confirmQ2 = function(e) {
+    e.preventDefault();
+    const q = +$("#qNum").value;
+    if (!(q > 0)) {
+      $("#qErr").textContent = "請輸入數量，例如 1 或 0.5";
+      $("#qNum").focus();
+      return;
+    }
+    cart[qId] = { q: Math.round(q * 100) / 100, u: $("#qUnit").value };
+    saveCart2();
+    $("#qBox").hidden = true;
+    qId = null;
+  }, rmItem2 = function(id) {
+    delete cart[id];
+    saveCart2();
+    renderDrawer2();
+  }, renderCount2 = function() {
+    const n = items().length, b = $("#cartBtn");
+    $("#cartN").textContent = n;
+    if (lastN >= 0 && n > lastN) {
+      b.classList.remove("bump");
+      void b.offsetWidth;
+      b.classList.add("bump");
+    }
+    lastN = n;
+  }, isOpen2 = function() {
+    return true;
+  }, firstDay2 = function() {
+    const n = /* @__PURE__ */ new Date();
+    return n.getHours() * 60 + n.getMinutes() >= mins(SHOP.cutoff) ? 2 : 1;
+  }, closedMsg2 = function() {
+    const n = /* @__PURE__ */ new Date();
+    return n.getHours() * 60 + n.getMinutes() < mins(SHOP.open) ? `今天 ${SHOP.open} 開放下單，可以先把菜放進購物車。` : `今天已截止下單，明天 ${SHOP.open} 再開放，可以先把菜放進購物車。`;
+  }, delivDays2 = function() {
+    const n = /* @__PURE__ */ new Date(), w = "日一二三四五六", out = [];
+    const f = firstDay2();
+    for (let i = f; i < f + SHOP.days; i++) {
+      const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i);
+      out.push({ i, v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, t: `${d.getMonth() + 1}/${d.getDate()}（${w[d.getDay()]}）` });
+    }
+    return out;
+  }, dayLabel2 = function(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return v;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return `${d.getMonth() + 1}/${d.getDate()}（${"日一二三四五六"[d.getDay()]}）`;
+  }, delivDay2 = function() {
+    const n = /* @__PURE__ */ new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+    return { v: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, t: `${d.getMonth() + 1}/${d.getDate()}（${"日一二三四五六"[d.getDay()]}）` };
+  }, renderDrawer2 = function() {
+    const b = $("#dBody"), it = items(), t = totals2();
+    if (view === "done") {
+      $("#dTitle").textContent = "訂單已建立";
+      b.innerHTML = doneHTML2();
+      return;
+    }
+    if (view === "form") {
+      $("#dTitle").textContent = "填寫配送資料";
+      b.innerHTML = formHTML2(t);
+      fillForm2();
+      return;
+    }
+    $("#dTitle").textContent = "購物車";
+    if (!it.length) {
+      b.innerHTML = `<p class="empty">購物車還是空的，<br>去挑點新鮮蔬菜吧。</p><button type="button" class="ghost" id="keep">繼續逛</button>`;
+      return;
+    }
+    b.innerHTML = it.map((i) => `<div class="li"><div class="mini">${pic(i)}</div><div><div class="n">${esc(i.name)}</div><div class="s">${money(i.price)}</div></div><div class="rt"><div class="qin"><input type="number" inputmode="decimal" min="0" step="0.5" value="${i.q || ""}" data-qi="${esc(i.id)}" aria-label="${esc(i.name)}數量"><select data-qu="${esc(i.id)}" aria-label="${esc(i.name)}單位">${unitsOf(i).map((u) => `<option${u === i.u ? " selected" : ""}>${u}</option>`).join("")}</select></div><button type="button" class="rm" data-rm="${esc(i.id)}">刪除</button></div></div>`).join("") + `<div id="cSum">${cartSum2(t)}</div>` + (isOpen2() ? "" : `<p class="hint">${closedMsg2()}</p>`) + `<div class="btns"><button type="button" class="go" id="toForm"${isOpen2() ? "" : " disabled"}>下一步：填寫配送資料</button><button type="button" class="ghost" id="keep">繼續逛</button></div>`;
+  }, cartSum2 = function(t) {
+    const nx = SHOP.feeTiers.find((x) => x.from > t.sub), gap = nx ? nx.from - t.sub : 0;
+    return sumHTML2(t) + (!t.tbd && nx ? `<p class="hint">再買 <b>${nt(gap)}</b>，運費降為 ${pct(nx.rate)}</p>` : "");
+  }, sumHTML2 = function(t) {
+    if (t.tbd) return `<div class="sum">${t.sub ? `<span>已標價品項小計</span><span>${nt(t.sub)}</span>` : ""}<span>品項</span><span>${t.tbd} 項</span><span class="t">合計</span><span class="t">送達時給明細</span></div><p class="hint">送達時會給明細及價格。運費為總價的 10%。</p>`;
+    return `<div class="sum"><span>小計</span><span>${nt(t.sub)}</span><span>運費（${pct(t.rate)}）</span><span>${nt(t.fee)}</span><span class="t">合計</span><span class="t">${nt(t.total)}</span></div>`;
+  }, formHTML2 = function(t) {
+    const f = store.get("sg_me", {});
+    return `<form id="of" novalidate>
  <label>姓名<input id="fName" autocomplete="name" required value="${esc(f.name)}"></label>
  <label>電話<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" required value="${esc(f.phone)}"></label>
- <div class="two"><label>村別<select id="fVil" required><option value="">請選擇</option>${VILLAGES.map(v=>`<option${f.vil===v?' selected':''}>${v}</option>`).join('')}</select></label>
- </div><div class="two"><label>送達日期<select id="fDay">${delivDays().map(d=>`<option value="${d.v}">${d.i===1?'明天 ':d.i===2?'後天 ':''}${d.t}</option>`).join('')}</select><small style="display:block;margin-top:4px;color:var(--mute);font-size:13px;font-weight:400">${SHOP.cutoff} 前下單最快明天送，之後最快後天</small></label>
- <label>送達時間<select id="fSlot">${SHOP.slots.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+ <div class="two"><label>村別<select id="fVil" required><option value="">請選擇</option>${VILLAGES.map((v) => `<option${f.vil === v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+ </div><div class="two"><label>送達日期<select id="fDay">${delivDays2().map((d) => `<option value="${d.v}">${d.i === 1 ? "明天 " : d.i === 2 ? "後天 " : ""}${d.t}</option>`).join("")}</select><small style="display:block;margin-top:4px;color:var(--mute);font-size:13px;font-weight:400">${SHOP.cutoff} 前下單最快明天送，之後最快後天</small></label>
+ <label>送達時間<select id="fSlot">${SHOP.slots.map((x) => `<option>${x}</option>`).join("")}</select></label></div>
  <label>地址<input id="fAddr" autocomplete="street-address" placeholder="例如：新港路 123 號" required value="${esc(f.addr)}"></label>
   <div class="hint"><b>付款方式：貨到付款</b><br>老客戶可現金週結，請在備註寫「週結」。</div>
  <label>備註（選填）<textarea id="fNote" rows="2" placeholder="例如：老客戶週結、放門口"></textarea></label>
- <div class="sum"><span class="t">應付金額</span><span class="t">${t.tbd?'送達時給明細':nt(t.total)}</span></div>
+ <div class="sum"><span class="t">應付金額</span><span class="t">${t.tbd ? "送達時給明細" : nt(t.total)}</span></div>
  <p class="err" id="ferr"></p>
  <button class="go" id="submit">送出訂單</button>
  <button type="button" class="ghost" id="back">回購物車</button></form>`;
-}
-function fillForm(){}
-function orderText(o){
- return `【${SHOP.name}】訂單 ${o.no}
+  }, fillForm2 = function() {
+  }, orderText2 = function(o) {
+    return `【${SHOP.name}】訂單 ${o.no}
 姓名：${o.name}
 電話：${o.phone}
 地址：伸港鄉${o.vil} ${o.addr}
 配送：${o.dayText} ${o.slot}
 付款：${o.pay}
 —
-${o.items.map(i=>`${i.name}　${i.q}${i.u||''}　${i.amt==null?'':nt(i.amt)}`).join('\n')}
+${o.items.map((i) => `${i.name}　${i.q}${i.u || ""}　${i.amt == null ? "" : nt(i.amt)}`).join("\n")}
 —
-${o.tbd?`共 ${o.tbd} 項，送達時給明細及價格${o.sub?`\n已標價小計 ${nt(o.sub)}`:''}\n運費為總價的 10%`:`小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
-合計 ${nt(o.total)}`}${o.note?'\n備註：'+o.note:''}`;
-}
-function doneHTML(){
- const o=lastOrder,txt=orderText(o);
- const lineUrl=SHOP.line?'https://line.me/R/oaMessage/'+encodeURIComponent(SHOP.line)+'/?'+encodeURIComponent(txt):'https://line.me/R/share?text='+encodeURIComponent(txt);
- return `<div class="ok"><p>訂單編號</p><h3>${esc(o.no)}</h3>
+${o.tbd ? `共 ${o.tbd} 項，送達時給明細及價格${o.sub ? `
+已標價小計 ${nt(o.sub)}` : ""}
+運費為總價的 10%` : `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
+合計 ${nt(o.total)}`}${o.note ? "\n備註：" + o.note : ""}`;
+  }, doneHTML2 = function() {
+    const o = lastOrder, txt = orderText2(o);
+    const lineUrl = SHOP.line ? "https://line.me/R/oaMessage/" + encodeURIComponent(SHOP.line) + "/?" + encodeURIComponent(txt) : "https://line.me/R/share?text=" + encodeURIComponent(txt);
+    return `<div class="ok"><p>訂單編號</p><h3>${esc(o.no)}</h3>
  <p>請點擊以下按鈕傳送至 LINE 官方，送出時表示訂購成功，若未送出則訂單不成立，感謝您的訂購。</p>
  <pre class="ord">${esc(txt)}</pre>
- <div class="btns"><a href="${lineUrl}" target="_blank" rel="noopener">用 LINE 傳送訂單${SHOP.line?' 給 '+esc(SHOP.line):''}</a>
- <p class="note" style="margin:0">訂單確認電話：${SHOP.phone?`<a href="tel:${esc(SHOP.phone.replace(/\D/g,''))}">${esc(SHOP.phone)}</a>`:'待設定'}</p></div></div>`;
-}
-async function submit(e){
- e.preventDefault();
- const v=id=>$('#'+id).value.trim();
- const o={name:v('fName'),phone:v('fPhone'),vil:v('fVil'),addr:v('fAddr'),day:v('fDay'),dayText:dayLabel(v('fDay')),slot:v('fSlot'),pay:'貨到付款',note:v('fNote')};
- const miss=[['name','姓名'],['phone','電話'],['vil','村別'],['addr','地址']].filter(([k])=>!o[k]).map(x=>x[1]);
- if(!isOpen()){$('#ferr').textContent=closedMsg();return}
- if(items().some(i=>!(i.q>0))){$('#ferr').textContent='購物車有品項數量是 0，請回購物車填寫數量或刪除。';return}
- if(!delivDays().some(d=>d.v===o.day)){const s=$('#fDay');s.innerHTML=delivDays().map(d=>`<option value="${d.v}">${d.i===1?'明天 ':d.i===2?'後天 ':''}${d.t}</option>`).join('');$('#ferr').textContent='已過 '+SHOP.cutoff+'，最快送達日期已更新，請重新選擇送達日期。';return}
- if(miss.length){$('#ferr').textContent='請填寫：'+miss.join('、');return}
- if(!/^0\d[\d\- ]{7,11}$/.test(o.phone)){$('#ferr').textContent='電話號碼格式不太對，請再確認。';return}
- store.set('sg_me',{name:o.name,phone:o.phone,vil:o.vil,addr:o.addr});
- const t=totals(),now=new Date();
- Object.assign(o,{items:items().map(i=>({id:i.id,code:i.code||'',name:i.name,unit:i.unit,price:i.price,q:i.q,u:i.u,amt:amt(i)})),...t,status:'新訂單',
-  at:now.getTime(),no:`SG${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`});
- $('#submit').disabled=true;$('#submit').textContent='送出中…';
- o.saved=false;
- if(db&&uid){try{const{saved,...rest}=o;await Promise.race([(async()=>{const ref=db.doc('orders/'+uid);const snap=await ref.get();const list=snap.exists?[...(snap.data().list||[])]:[];list.push(rest);await ref.set({list:list.slice(-50),at:rest.at})})(),new Promise((_,r)=>setTimeout(()=>r(),8000))]);o.saved=true}catch(err){}}
- lastOrder=o;cart={};store.set('sg_cart',cart);view='done';renderDrawer();renderGrid();renderCount();
-}
-function meHTML(){
- const f=store.get('sg_me',{});
- return `<form id="mf" novalidate><p class="hint">資料只記在這支手機上，下單時會自動帶入，不用每次重填。</p>
+ <div class="btns"><a href="${lineUrl}" target="_blank" rel="noopener">用 LINE 傳送訂單${SHOP.line ? " 給 " + esc(SHOP.line) : ""}</a>
+ <p class="note" style="margin:0">訂單確認電話：${SHOP.phone ? `<a href="tel:${esc(SHOP.phone.replace(/\D/g, ""))}">${esc(SHOP.phone)}</a>` : "待設定"}</p></div></div>`;
+  }, meHTML2 = function() {
+    const f = store.get("sg_me", {});
+    return `<form id="mf" novalidate><p class="hint">資料只記在這支手機上，下單時會自動帶入，不用每次重填。</p>
  <label>手機<input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" value="${esc(f.phone)}"></label>
  <label>姓名<input id="mName" autocomplete="name" value="${esc(f.name)}"></label>
- <label>村別<select id="mVil"><option value="">請選擇</option>${VILLAGES.map(v=>`<option${f.vil===v?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label>村別<select id="mVil"><option value="">請選擇</option>${VILLAGES.map((v) => `<option${f.vil === v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
  <label>地址<input id="mAddr" autocomplete="street-address" value="${esc(f.addr)}"></label>
  <p class="err" id="merr"></p><button class="go">儲存會員資料</button>
- ${f.phone?'<button type="button" class="ghost" id="meClear">清除這支手機上的資料</button>':''}</form>`;
-}
-function openMe(){view='me';document.body.classList.add('open');$('#dTitle').textContent='會員資料';$('#dBody').innerHTML=meHTML();$('#closeD').focus()}
-function openD(){view='cart';document.body.classList.add('open');renderDrawer();$('#closeD').focus()}
-function closeD(){document.body.classList.remove('open');if(view==='done')view='cart'}
-
-/* ---- 店家訂單管理 ---- */
-let orders=[],unsub=null;
-function renderAdmin(){
- const fs=$('#fStat').value,fd=$('#fDate').value;
- const days=[...new Set(orders.map(o=>o.day))].sort();
- const cur=$('#fDate').value;
- $('#fDate').innerHTML='<option value="">全部配送日</option>'+days.map(d=>`<option${d===cur?' selected':''} value="${esc(d)}">${esc(d)}</option>`).join('');
- const list=orders.filter(o=>(!fs||o.status===fs)&&(!fd||o.day===fd));
- const act=list.filter(o=>o.status!=='已取消');
- $('#kpis').innerHTML=`<div>訂單數<b>${act.length}</b></div><div>營業額<b>${nt(act.reduce((s,o)=>s+(+o.total||0),0))}</b></div><div>待處理<b>${act.filter(o=>o.status==='新訂單').length}</b></div>`;
- $('#orders').innerHTML=list.length?list.map(o=>`<div class="ord-card"><header><span>${esc(o.no)}・${esc(o.name)}・${esc(o.phone)}</span><select data-st="${esc(o._u)}" data-i="${o._i}" aria-label="狀態">${['新訂單','備貨中','配送中','已完成','已取消'].map(s=>`<option${s===o.status?' selected':''}>${s}</option>`).join('')}</select></header>
+ ${f.phone ? '<button type="button" class="ghost" id="meClear">清除這支手機上的資料</button>' : ""}</form>`;
+  }, openMe2 = function() {
+    view = "me";
+    document.body.classList.add("open");
+    $("#dTitle").textContent = "會員資料";
+    $("#dBody").innerHTML = meHTML2();
+    $("#closeD").focus();
+  }, openD2 = function() {
+    view = "cart";
+    document.body.classList.add("open");
+    renderDrawer2();
+    $("#closeD").focus();
+  }, closeD2 = function() {
+    document.body.classList.remove("open");
+    if (view === "done") view = "cart";
+  }, renderAdmin2 = function() {
+    const fs = $("#fStat").value, fd = $("#fDate").value;
+    const days = [...new Set(orders.map((o) => o.day))].sort();
+    const cur = $("#fDate").value;
+    $("#fDate").innerHTML = '<option value="">全部配送日</option>' + days.map((d) => `<option${d === cur ? " selected" : ""} value="${esc(d)}">${esc(d)}</option>`).join("");
+    const list = orders.filter((o) => (!fs || o.status === fs) && (!fd || o.day === fd));
+    const act = list.filter((o) => o.status !== "已取消");
+    $("#kpis").innerHTML = `<div>訂單數<b>${act.length}</b></div><div>營業額<b>${nt(act.reduce((s, o) => s + (+o.total || 0), 0))}</b></div><div>待處理<b>${act.filter((o) => o.status === "新訂單").length}</b></div>`;
+    $("#orders").innerHTML = list.length ? list.map((o) => `<div class="ord-card"><header><span>${esc(o.no)}・${esc(o.name)}・${esc(o.phone)}</span><select data-st="${esc(o._u)}" data-i="${o._i}" aria-label="狀態">${["新訂單", "備貨中", "配送中", "已完成", "已取消"].map((s) => `<option${s === o.status ? " selected" : ""}>${s}</option>`).join("")}</select></header>
  <div>伸港鄉${esc(o.vil)} ${esc(o.addr)}</div><div>${esc(o.dayText)} ${esc(o.slot)}・${esc(o.pay)}</div>
- <div class="s" style="color:var(--mute)">${(o.items||[]).map(i=>`${i.code?esc(i.code)+' ':''}${esc(i.name)} ${esc(i.q)}${esc(i.u||'')}`).join('、')}</div>
- <div><b style="color:var(--acc)">${o.tbd?'待送達報價':nt(+o.total||0)}</b>${o.note?`　備註：${esc(o.note)}`:''}</div></div>`).join(''):`<p class="empty">${db?'目前沒有符合條件的訂單。鄉民下單後會出現在這裡。':'請先在本頁上方登入管理員帳號。'}</p>`;
-}
-function unitLabel(us){return us.length?us.join('、'):'全部單位'}
-function unitPick(p){const us=(p.units||[]).filter(u=>UNITS.includes(u));return `<details class="usel"><summary>${esc(unitLabel(us))}</summary><div class="upop">${UNITS.map(u=>`<label><input type="checkbox" data-uu value="${esc(u)}"${us.includes(u)?' checked':''}>${esc(u)}</label>`).join('')}</div></details>`}
-function renderUnits(){const el=$('#uList');if(el)el.innerHTML=UNITS.map(u=>`<span class="uchip">${esc(u)}<button type="button" data-urm="${esc(u)}" aria-label="移除${esc(u)}">×</button></span>`).join('')}
-async function saveUnits(){const m=$('#uMsg');
- if(!db){try{db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))])||null}catch(e){}if(db)subProducts()}
- renderUnits();renderProducts();if(!db){m.textContent='請先登入才能儲存';return}
- m.textContent='儲存中…';try{await db.doc('products/_units').set({list:UNITS,at:Date.now()});m.textContent='已儲存'}catch(e){m.textContent=/perm|denied|forbid|403/i.test(String(e&&(e.code||e.message)))?'沒有權限':'儲存失敗：'+String(e&&e.message||'').slice(0,40)}
- setTimeout(()=>{if(m.textContent==='已儲存')m.textContent=''},2500)}
-let tab='o',pcat='all';
-function renderProducts(){
- renderUnits();setTimeout(()=>document.querySelectorAll('textarea[data-f=tip]').forEach(fitTip),0);
- $('#pCats').innerHTML=CATS.map(([k,n])=>`<button type="button" data-pc="${k}" aria-pressed="${k===pcat}">${n}<small style="opacity:.6;margin-left:6px">${PROD.filter(p=>k==='all'||p.cat===k).length}</small></button>`).join('');
- document.querySelectorAll('[data-addp]').forEach(b=>b.textContent='＋ 新增'+(pcat==='all'?'商品':CATS.find(c=>c[0]===pcat)[1]));
- const opt=v=>CATS.filter(c=>c[0]!=='all').map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
- const rows=PROD.filter(p=>pcat==='all'||p.cat===pcat);
- $('#pRows').innerHTML=rows.length?'':`<tr><td colspan="11" style="padding:18px;color:var(--mute)">這個分類還沒有商品，按下方「新增」加入。</td></tr>`;
- if(rows.length)$('#pRows').innerHTML=rows.map(p=>`<tr data-p="${esc(p.id)}" data-img="${esc(p.img||'')}"><td><div style="display:flex;align-items:center;gap:2px"><span class="grip" data-grip="1" title="按住拖曳排序" aria-label="拖曳排序">⠿</span><button type="button" class="mv" data-mv="-1" aria-label="往上移">▲</button><button type="button" class="mv" data-mv="1" aria-label="往下移">▼</button></div></td><td><div class="thumb"><span class="tp">${pic(p)}</span><label class="up"><span>${p.img?'換照片':'上傳照片'}</span><input type="file" accept="image/*" data-up="${esc(p.id)}" class="fi"></label></div></td><td><select data-f="cat" aria-label="分類">${opt(p.cat)}</select></td><td><input data-f="code" value="${esc(p.code||'')}" aria-label="產品代號" style="width:90px"></td><td><input data-f="name" style="min-width:110px" value="${esc(p.name)}" aria-label="菜名"></td><td>${unitPick(p)}</td><td><textarea data-f="tip" rows="1" maxlength="80" aria-label="說明">${esc(p.tip)}</textarea></td><td><input data-f="price" type="number" min="0" inputmode="numeric" placeholder="不填" value="${p.price??''}" aria-label="價格" style="width:120px"></td><td class="ck"><input data-f="on" type="checkbox"${p.on?' checked':''} aria-label="上架"></td><td><span class="sst" data-save="${esc(p.id)}" aria-live="polite"></span></td><td><button type="button" class="ghost del" data-del="${esc(p.id)}" style="width:auto;padding:0 14px;color:#b3261e;border-color:#e6c3bf;white-space:nowrap">刪除</button></td></tr>`).join('');
-}
-let assets=null;
-function shrink(file,m,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*r));c.height=Math.max(1,Math.round(img.height*r));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL('image/jpeg',q)}):rej(new Error('照片轉檔失敗')),'image/jpeg',q)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('讀不到這張照片，請換一張試試'))};img.src=u})}
-async function getAssets(){if(assets)return assets;try{assets=await Promise.race([window.claude?.use?.('assets'),new Promise(r=>setTimeout(()=>r(null),15000))])||null}catch(e){assets=null}return assets}
-async function uploadPhoto(id,input){
- const file=input.files&&input.files[0],tr=input.closest('tr');if(!file||!tr)return;
- const lab=input.closest('.up').querySelector('span'),sv=tr.querySelector('[data-save]');
- let er=tr.querySelector('.upe');if(!er){er=document.createElement('span');er.className='upe';input.closest('.thumb').after(er)}er.textContent='';
- lab.textContent='上傳中…';
- try{
-  let ref='',show='';
-  const a=await getAssets();
-  if(a){try{const{blob}=await shrink(file,900,.85);const r=await a.upload(blob);ref=r.id;show=r.url}catch(e){er.textContent='（改用備用方式）'}}
-  if(!ref){const{url}=await shrink(file,480,.72);if(url.length>400000)throw new Error('照片太大，請換一張');ref=url;show=url}
-  tr.dataset.img=ref;tr.querySelector('.tp').innerHTML='';const im=new Image();im.src=show;im.alt='';tr.querySelector('.tp').append(im);
-  await saveP(id,sv);
-  if(sv.textContent!=='已儲存')throw new Error(sv.textContent==='沒有權限'?'沒有儲存權限，請用店家的 claude.ai 帳號登入':sv.textContent);
-  lab.textContent='換照片';er.textContent='';
- }catch(e){lab.textContent='上傳照片';er.textContent='上傳失敗：'+(e&&e.message?e.message:'請再試一次')}
- input.value='';
-}
-async function saveP(id,btn){
- const tr=btn.closest('tr'),g=f=>tr.querySelector(`[data-f="${f}"]`);
- const name=g('name').value.trim();if(!name){btn.textContent='請填菜名';return}
- const pv=g('price').value.trim();
- const data={units:UNITS.filter(u=>[...tr.querySelectorAll("[data-uu]:checked")].some(x=>x.value===u)),cat:g('cat').value,code:g('code').value.trim(),name,tip:g('tip').value.trim(),price:pv===''?null:Math.max(0,Math.round(+pv)),on:g('on').checked,img:tr.dataset.img||'',ord:byId[id]?byId[id].ord:1e9,at:Date.now()};
- if(!db){try{db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))])||null}catch(e){}if(db)subProducts()}
- if(!db){btn.textContent='請先登入';return}
- btn.disabled=true;btn.textContent='儲存中…';
- try{await db.doc('products/'+id).set(data);btn.textContent='已儲存'}catch(e){btn.textContent=/perm|denied|forbid|403/i.test(String(e&&(e.code||e.message)))?'沒有權限':'儲存失敗：'+String(e&&(e.message||e.code)||'').slice(0,60)}
- btn.disabled=false;setTimeout(()=>{if(btn.textContent==='已儲存')btn.textContent=''},2500);
-}
-async function delP(id,btn){
- if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='確定刪除？';btn.style.background='#b3261e';btn.style.color='#fff';setTimeout(()=>{if(btn.isConnected&&btn.dataset.sure==='1'){btn.dataset.sure='';btn.textContent='刪除';btn.style.background='';btn.style.color='#b3261e'}},4000);return}
- btn.dataset.sure='';const p=byId[id],name=p&&p.name||'';
- const saved=P.some(x=>x.id===id)||(p&&p.at);
- if(saved||db){
-  if(!db){try{db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))])||null}catch(e){}if(db)subProducts()}
-  if(!db){btn.textContent='請先登入';return}
-  btn.disabled=true;btn.textContent='刪除中…';
-  try{await db.doc('products/'+id).set({del:true,at:Date.now()})}catch(e){btn.disabled=false;btn.textContent=/perm|denied|forbid|403/i.test(String(e&&(e.code||e.message)))?'沒有權限':'刪除失敗';return}
- }
- PROD=PROD.filter(x=>x.id!==id);delete byId[id];renderProducts();renderGrid();renderCount();
- $('#pMsg').textContent=name?`　已刪除「${name}」。`:'';
-}
-let drag=null;
-document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-grip]');if(!g)return;const tr=g.closest('tr');if(!tr)return;e.preventDefault();drag={tr,id:tr.dataset.p,pid:e.pointerId};tr.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}});
-document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;e.preventDefault();const tb=$('#pRows'),rows=[...tb.querySelectorAll('tr[data-p]')].filter(r=>r!==drag.tr);
- let before=null;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){before=r;break}}
- if(before!==drag.tr.nextElementSibling)tb.insertBefore(drag.tr,before);
- if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)},{passive:false});
-function endDrag(e){if(!drag||e.pointerId!==drag.pid)return;drag.tr.classList.remove('drag');drag=null;saveOrder()}
-document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
-async function saveOrder(){
- const vis=[...$('#pRows').querySelectorAll('tr[data-p]')].map(r=>r.dataset.p),set=new Set(vis);let i=0;
- const all=PROD.map(p=>set.has(p.id)?byId[vis[i++]]:p).filter(Boolean);
- const changed=[];all.forEach((p,k)=>{const o=(k+1)*10;if(p.ord!==o){p.ord=o;changed.push(p)}});
- PROD=all;renderGrid();if(!changed.length)return;
- const m=$('#ordMsg');
- if(!db){try{db=await Promise.race([window.claude?.use?.('db'),new Promise(r=>setTimeout(()=>r(null),15000))])||null}catch(e){}if(db)subProducts()}
- if(!db){m.textContent='（請先登入管理員帳號才能儲存順序）';return}
- m.textContent='順序儲存中…';
- try{await Promise.all(changed.filter(p=>p.name).map(p=>db.doc('products/'+p.id).set({units:p.units||[],cat:p.cat,code:p.code||'',name:p.name,tip:p.tip||'',price:p.price??null,on:p.on!==false,img:p.img||'',ord:p.ord,at:Date.now()})));m.textContent='順序已儲存';setTimeout(()=>{if(m.textContent==='順序已儲存')m.textContent=''},2500)}
- catch(e){m.textContent=/perm|denied|forbid|403/i.test(String(e&&(e.code||e.message)))?'沒有權限儲存順序':'順序儲存失敗，請再試一次'}
-}
-function addP(){
- const id='n'+Date.now().toString(36);
- const c=pcat==='all'?'leaf':pcat,k=KIND_BY_CAT[c]||KIND_BY_CAT.leaf;
- PROD.push({id,code:'',cat:c,name:'',unit:'',tip:'',price:null,on:true,kind:k[0],col:k[1],tag:'',ord:1e9});byId[id]=PROD[PROD.length-1];
- renderProducts();const r=$(`tr[data-p="${id}"] [data-f="name"]`);r&&r.focus();
-}
-function pickList(){
- const fd=$('#fDate').value,sum={};
- orders.filter(o=>o.status!=='已取消'&&(!fd||o.day===fd)).forEach(o=>(o.items||[]).forEach(i=>{const k=i.name+'|'+(i.u||'');sum[k]=(sum[k]||0)+(+i.q||0)}));
- return `備貨總表 ${fd||'全部'}\n`+Object.entries(sum).map(([k,q])=>{const[n,u]=k.split('|');return `${n} ${q}${u}`}).join('\n');
-}
-function subAdmin(){
- if(!db||unsub)return;
- const t=setTimeout(()=>{if(!orders.length)$('#orders').innerHTML='<p class="empty">請先在本頁上方登入管理員帳號，訂單就會出現在這裡。</p>'},10000);
- try{unsub=db.collection('orders').onSnapshot(s=>{clearTimeout(t);orders=s.docs.flatMap(d=>(d.data().list||[]).map((o,i)=>({...o,_u:d.id,_i:i}))).sort((a,b)=>(+b.at||0)-(+a.at||0));renderAdmin()},()=>{clearTimeout(t);$('#orders').innerHTML='<p class="empty">只有店家可以查看訂單。</p>'})}catch(e){clearTimeout(t)}
-}
-let subP=false;
-function subProducts(){
- if(!db||subP)return;subP=true;
- try{db.collection('products').onSnapshot(s=>{applyProducts(s.docs);renderGrid();renderCount();if(document.body.classList.contains('open')&&view==='cart')renderDrawer();if(!$('#tabP').contains(document.activeElement))renderProducts()},()=>{})}catch(e){}
-}
-const PW_HASH='42467eab299357efea2b060fc07d919cb3af5e5481f9f64c11f9d34453d82e8f';
-const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
-const authed=()=>ss.get('sg_admin')==='1';
-function lockLeft(){const l=store.get('sg_lock',{n:0,until:0});return Math.max(0,l.until-Date.now())}
-function showPw(){$('#pwBox').hidden=false;$('#pwIn').value='';const left=lockLeft();$('#pwErr').textContent=left?`錯誤太多次，請 ${Math.ceil(left/60000)} 分鐘後再試。`:'';$('#pwIn').focus()}
-async function checkPw(e){
- e.preventDefault();const left=lockLeft();
- if(left){$('#pwErr').textContent=`錯誤太多次，請 ${Math.ceil(left/60000)} 分鐘後再試。`;return}
- let h='';try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg-veg:'+$('#pwIn').value));h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(err){}
- if(h===PW_HASH){store.set('sg_lock',{n:0,until:0});ss.set('sg_admin','1');$('#pwBox').hidden=true;if(location.hash==='#admin')route();else location.hash='admin';return}
- const l=store.get('sg_lock',{n:0,until:0});l.n=(l.until&&l.until<Date.now()?0:l.n)+1;l.until=0;
- if(l.n>=3){l.until=Date.now()+600000;l.n=0;$('#pwErr').textContent='密碼錯誤 3 次，請 10 分鐘後再試。'}else $('#pwErr').textContent=`密碼錯誤，還可以再試 ${3-l.n} 次。`;
- store.set('sg_lock',l);$('#pwIn').value='';
-}
-let taps=[];
-function route(){
- if(location.hash==='#admin'&&!authed()){history.replaceState(null,'',location.pathname+location.search);document.body.classList.remove('isadmin');showPw();return}
- const a=location.hash==='#admin';
- document.body.classList.toggle('isadmin',a);
- if(a){renderAdmin();subAdmin()}
-}
-
-/* ---- 事件 ---- */
-document.addEventListener('click',e=>{
- if(e.target.closest('#logoIcon')){e.preventDefault();const n=Date.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];if(authed())location.hash='admin';else showPw()}return}
- const t=e.target.closest('button,[data-c]');if(!t)return;
- if(t.id==='pwCancel'){$('#pwBox').hidden=true;return}
- if(t.id==='qCancel'){$('#qBox').hidden=true;return}
- if(t.dataset.pv){const id=t.dataset.pv;opened.has(id)?opened.delete(id):opened.add(id);renderGrid();return}
- if(t.dataset.a)addItem(t.dataset.a);
- else if(t.dataset.open)openD();
- else if(t.dataset.rm)rmItem(t.dataset.rm);
- else if(t.dataset.pc){pcat=t.dataset.pc;renderProducts()}
- else if(t.dataset.c){cat=t.dataset.c;document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b===t));renderGrid()}
- else if(t.id==='cartBtn')openD();
- else if(t.id==='meClear'){try{localStorage.removeItem('sg_me')}catch(e){}renderMe();openMe()}
- else if(t.id==='closeD'||t.id==='keep')closeD();
- else if(t.id==='toForm'){view='form';renderDrawer()}
- else if(t.id==='back'){view='cart';renderDrawer()}
- else if(t.id==='newO'){view='cart';closeD()}
- else if(t.id==='copyO'){navigator.clipboard.writeText(orderText(lastOrder)).then(()=>t.textContent='已複製',()=>t.textContent='無法複製，請長按上方文字選取')}
- else if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll('.atabs button').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#tabP').hidden=tab!=='p';$('#tabO').hidden=tab!=='o';if(tab==='p')renderProducts()}
- else if(t.dataset.save)saveP(t.dataset.save,t);
- else if(t.dataset.addp)addP();
- else if(t.dataset.mv){const tr=t.closest('tr'),tb=tr.parentNode;if(t.dataset.mv==='-1'){const pv=tr.previousElementSibling;if(pv&&pv.dataset.p)tb.insertBefore(tr,pv)}else{const nx=tr.nextElementSibling;if(nx)tb.insertBefore(nx,tr)}saveOrder();tr.querySelector(`[data-mv="${t.dataset.mv}"]`).focus()}
- else if(t.dataset.urm){const u=t.dataset.urm;if(UNITS.length<=1)return;UNITS=UNITS.filter(x=>x!==u);saveUnits()}
- else if(t.id==='uAdd'){const v=$('#uNew').value.trim().slice(0,6);if(!v)return;if(!UNITS.includes(v))UNITS=[...UNITS,v];$('#uNew').value='';saveUnits()}
- else if(t.dataset.del)delP(t.dataset.del,t);
- else if(t.id==='copyPick'){navigator.clipboard.writeText(pickList()).then(()=>t.textContent='已複製',()=>t.textContent='無法複製')}
-});
-document.addEventListener('submit',e=>{if(e.target.id==='pwf'){checkPw(e);return}if(e.target.id==='qf'){confirmQ(e);return}if(e.target.id==='of')submit(e);else if(e.target.id==='mf'){e.preventDefault();const v=id=>$('#'+id).value.trim(),ph=v('mPhone');if(ph&&!/^0\d[\d\- ]{7,11}$/.test(ph)){$('#merr').textContent='電話號碼格式不太對，請再確認。';return}store.set('sg_me',{phone:ph,name:v('mName'),vil:v('mVil'),addr:v('mAddr')});renderMe();$('#merr').textContent='已儲存';}});
-function renderMe(){}
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.qi&&cart[d.qi]){cart[d.qi].q=Math.max(0,+e.target.value||0);saveCart();$('#cSum').innerHTML=cartSum(totals())}});
-document.addEventListener('change',e=>{
- if(e.target.dataset.qu&&cart[e.target.dataset.qu]){cart[e.target.dataset.qu].u=e.target.value;saveCart();$('#cSum').innerHTML=cartSum(totals());return}
- if(e.target.dataset.st&&db){const u=e.target.dataset.st,i=+e.target.dataset.i,v=e.target.value,ref=db.doc('orders/'+u);ref.get().then(sn=>{if(!sn.exists)return;const list=(sn.data().list||[]).map(x=>({...x}));if(list[i]){list[i].status=v;return ref.update({list})}}).catch(()=>{})}
- else if(e.target.id==='fStat'||e.target.id==='fDate')renderAdmin();
-});
-$('#scrim').addEventListener('click',closeD);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#qBox').hidden){$('#qBox').hidden=true;return}closeD()}});
-$('#q').addEventListener('input',()=>{$('#qClr').hidden=!$('#q').value;renderGrid()});
-$('#qClr').addEventListener('click',()=>{$('#q').value='';$('#qClr').hidden=true;renderGrid();$('#q').blur()});
-$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#q').blur()}});
-document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea')&&!a.contains(e.target)&&!(e.target.closest&&e.target.closest('input,textarea,select,label,#qClr')))a.blur()});
-addEventListener('hashchange',route);
-
-renderGrid();renderCount();renderProducts();renderMe();route();
-window.claude?.use?.('user').then(u=>u&&u.id()).then(id=>{uid=id||null}).catch(()=>{});
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-uu]')){const d=e.target.closest('details');d.querySelector('summary').textContent=unitLabel([...d.querySelectorAll('[data-uu]:checked')].map(x=>x.value))}});
-function fitTip(t){if(CSS.supports&&CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea[data-f=tip]'))fitTip(e.target)});
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.f||!t.closest('#pRows'))return;const tr=t.closest('tr'),b=tr&&tr.querySelector('[data-save]');if(!b)return;if(t.dataset.f==='name'&&!t.value.trim())return;saveP(b.dataset.save,b)});
-function placeUsel(d){const pop=d.querySelector('.upop'),r=d.querySelector('summary').getBoundingClientRect();pop.style.position='fixed';pop.style.visibility='hidden';pop.style.top='0px';pop.style.left='0px';
- const w=pop.offsetWidth,h=pop.offsetHeight,vw=innerWidth,vh=innerHeight;let top=r.bottom+4;if(top+h>vh-8&&r.top-4-h>=8)top=r.top-4-h;else if(top+h>vh-8)top=Math.max(8,vh-8-h);
- const left=Math.min(Math.max(8,r.left),vw-8-w);pop.style.top=top+'px';pop.style.left=left+'px';pop.style.visibility=''}
-addEventListener('scroll',()=>document.querySelectorAll('details.usel[open]').forEach(placeUsel),true);addEventListener('resize',()=>document.querySelectorAll('details.usel[open]').forEach(placeUsel));
-const uSel=d=>[...d.querySelectorAll('[data-uu]:checked')].map(x=>x.value).join(',');
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('usel')){if(d.open){d.dataset.orig=uSel(d);placeUsel(d);document.querySelectorAll('details.usel[open]').forEach(o=>{if(o!==d)closeUsel(o)})}}},true);
-function closeUsel(d){d.open=false;if(d.dataset.orig!==undefined&&uSel(d)!==d.dataset.orig){const tr=d.closest('tr'),b=tr&&tr.querySelector('[data-save]');if(b)saveP(b.dataset.save,b)}delete d.dataset.orig}
-document.addEventListener('pointerdown',e=>{document.querySelectorAll('details.usel[open]').forEach(d=>{if(!d.contains(e.target))closeUsel(d)})},true);
-document.addEventListener('keydown',e=>{if(e.target.id==='uNew'&&e.key==='Enter'){e.preventDefault();$('#uAdd').click()}});
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.up)uploadPhoto(e.target.dataset.up,e.target)});
-window.claude?.use?.('db').then(d=>{db=d;subProducts();if(location.hash==='#admin'){renderAdmin();subAdmin()}}).catch(()=>{});
+ <div class="s" style="color:var(--mute)">${(o.items || []).map((i) => `${i.code ? esc(i.code) + " " : ""}${esc(i.name)} ${esc(i.q)}${esc(i.u || "")}`).join("、")}</div>
+ <div><b style="color:var(--acc)">${o.tbd ? "待送達報價" : nt(+o.total || 0)}</b>${o.note ? `　備註：${esc(o.note)}` : ""}</div></div>`).join("") : `<p class="empty">${db ? "目前沒有符合條件的訂單。鄉民下單後會出現在這裡。" : "請先在本頁上方登入管理員帳號。"}</p>`;
+  }, unitLabel2 = function(us) {
+    return us.length ? us.join("、") : "全部單位";
+  }, unitPick2 = function(p) {
+    const us = (p.units || []).filter((u) => UNITS.includes(u));
+    return `<details class="usel"><summary>${esc(unitLabel2(us))}</summary><div class="upop">${UNITS.map((u) => `<label><input type="checkbox" data-uu value="${esc(u)}"${us.includes(u) ? " checked" : ""}>${esc(u)}</label>`).join("")}</div></details>`;
+  }, renderUnits2 = function() {
+    const el = $("#uList");
+    if (el) el.innerHTML = UNITS.map((u) => `<span class="uchip">${esc(u)}<button type="button" data-urm="${esc(u)}" aria-label="移除${esc(u)}">×</button></span>`).join("");
+  }, renderProducts2 = function() {
+    renderUnits2();
+    setTimeout(() => document.querySelectorAll("textarea[data-f=tip]").forEach(fitTip2), 0);
+    $("#pCats").innerHTML = CATS.map(([k, n]) => `<button type="button" data-pc="${k}" aria-pressed="${k === pcat}">${n}<small style="opacity:.6;margin-left:6px">${PROD.filter((p) => k === "all" || p.cat === k).length}</small></button>`).join("");
+    document.querySelectorAll("[data-addp]").forEach((b) => b.textContent = "＋ 新增" + (pcat === "all" ? "商品" : CATS.find((c) => c[0] === pcat)[1]));
+    const opt = (v) => CATS.filter((c) => c[0] !== "all").map(([k, n]) => `<option value="${k}"${k === v ? " selected" : ""}>${n}</option>`).join("");
+    const rows = PROD.filter((p) => pcat === "all" || p.cat === pcat);
+    $("#pRows").innerHTML = rows.length ? "" : `<tr><td colspan="11" style="padding:18px;color:var(--mute)">這個分類還沒有商品，按下方「新增」加入。</td></tr>`;
+    if (rows.length) $("#pRows").innerHTML = rows.map((p) => {
+      var _a2;
+      return `<tr data-p="${esc(p.id)}" data-img="${esc(p.img || "")}"><td><div style="display:flex;align-items:center;gap:2px"><span class="grip" data-grip="1" title="按住拖曳排序" aria-label="拖曳排序">⠿</span><button type="button" class="mv" data-mv="-1" aria-label="往上移">▲</button><button type="button" class="mv" data-mv="1" aria-label="往下移">▼</button></div></td><td><div class="thumb"><span class="tp">${pic(p)}</span><label class="up"><span>${p.img ? "換照片" : "上傳照片"}</span><input type="file" accept="image/*" data-up="${esc(p.id)}" class="fi"></label></div></td><td><select data-f="cat" aria-label="分類">${opt(p.cat)}</select></td><td><input data-f="code" value="${esc(p.code || "")}" aria-label="產品代號" style="width:90px"></td><td><input data-f="name" style="min-width:110px" value="${esc(p.name)}" aria-label="菜名"></td><td>${unitPick2(p)}</td><td><textarea data-f="tip" rows="1" maxlength="80" aria-label="說明">${esc(p.tip)}</textarea></td><td><input data-f="price" type="number" min="0" inputmode="numeric" placeholder="不填" value="${(_a2 = p.price) != null ? _a2 : ""}" aria-label="價格" style="width:120px"></td><td class="ck"><input data-f="on" type="checkbox"${p.on ? " checked" : ""} aria-label="上架"></td><td><span class="sst" data-save="${esc(p.id)}" aria-live="polite"></span></td><td><button type="button" class="ghost del" data-del="${esc(p.id)}" style="width:auto;padding:0 14px;color:#b3261e;border-color:#e6c3bf;white-space:nowrap">刪除</button></td></tr>`;
+    }).join("");
+  }, shrink2 = function(file, m, q) {
+    return new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        const r = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * r));
+        c.height = Math.max(1, Math.round(img.height * r));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob((b) => b ? res({ blob: b, url: c.toDataURL("image/jpeg", q) }) : rej(new Error("照片轉檔失敗")), "image/jpeg", q);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(u);
+        rej(new Error("讀不到這張照片，請換一張試試"));
+      };
+      img.src = u;
+    });
+  }, endDrag2 = function(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    drag.tr.classList.remove("drag");
+    drag = null;
+    saveOrder();
+  }, addP2 = function() {
+    const id = "n" + Date.now().toString(36);
+    const c = pcat === "all" ? "leaf" : pcat, k = KIND_BY_CAT[c] || KIND_BY_CAT.leaf;
+    PROD.push({ id, code: "", cat: c, name: "", unit: "", tip: "", price: null, on: true, kind: k[0], col: k[1], tag: "", ord: 1e9 });
+    byId[id] = PROD[PROD.length - 1];
+    renderProducts2();
+    const r = $(`tr[data-p="${id}"] [data-f="name"]`);
+    r && r.focus();
+  }, pickList2 = function() {
+    const fd = $("#fDate").value, sum = {};
+    orders.filter((o) => o.status !== "已取消" && (!fd || o.day === fd)).forEach((o) => (o.items || []).forEach((i) => {
+      const k = i.name + "|" + (i.u || "");
+      sum[k] = (sum[k] || 0) + (+i.q || 0);
+    }));
+    return `備貨總表 ${fd || "全部"}
+` + Object.entries(sum).map(([k, q]) => {
+      const [n, u] = k.split("|");
+      return `${n} ${q}${u}`;
+    }).join("\n");
+  }, subAdmin2 = function() {
+    if (!db || unsub) return;
+    const t = setTimeout(() => {
+      if (!orders.length) $("#orders").innerHTML = '<p class="empty">請先在本頁上方登入管理員帳號，訂單就會出現在這裡。</p>';
+    }, 1e4);
+    try {
+      unsub = db.collection("orders").onSnapshot((s) => {
+        clearTimeout(t);
+        orders = s.docs.flatMap((d) => (d.data().list || []).map((o, i) => __spreadProps(__spreadValues({}, o), { _u: d.id, _i: i }))).sort((a, b) => (+b.at || 0) - (+a.at || 0));
+        renderAdmin2();
+      }, () => {
+        clearTimeout(t);
+        $("#orders").innerHTML = '<p class="empty">只有店家可以查看訂單。</p>';
+      });
+    } catch (e) {
+      clearTimeout(t);
+    }
+  }, subProducts2 = function() {
+    if (!db || subP) return;
+    subP = true;
+    try {
+      db.collection("products").onSnapshot((s) => {
+        applyProducts2(s.docs);
+        renderGrid2();
+        renderCount2();
+        if (document.body.classList.contains("open") && view === "cart") renderDrawer2();
+        if (!$("#tabP").contains(document.activeElement)) renderProducts2();
+      }, () => {
+      });
+    } catch (e) {
+    }
+  }, lockLeft2 = function() {
+    const l = store.get("sg_lock", { n: 0, until: 0 });
+    return Math.max(0, l.until - Date.now());
+  }, showPw2 = function() {
+    $("#pwBox").hidden = false;
+    $("#pwIn").value = "";
+    const left = lockLeft2();
+    $("#pwErr").textContent = left ? `錯誤太多次，請 ${Math.ceil(left / 6e4)} 分鐘後再試。` : "";
+    $("#pwIn").focus();
+  }, route2 = function() {
+    if (location.hash === "#admin" && !authed()) {
+      history.replaceState(null, "", location.pathname + location.search);
+      document.body.classList.remove("isadmin");
+      showPw2();
+      return;
+    }
+    const a = location.hash === "#admin";
+    document.body.classList.toggle("isadmin", a);
+    if (a) {
+      renderAdmin2();
+      subAdmin2();
+    }
+  }, renderMe2 = function() {
+  }, fitTip2 = function(t) {
+    if (CSS.supports && CSS.supports("field-sizing", "content")) return;
+    t.style.height = "auto";
+    t.style.height = t.scrollHeight + 2 + "px";
+  }, placeUsel2 = function(d) {
+    const pop = d.querySelector(".upop"), r = d.querySelector("summary").getBoundingClientRect();
+    pop.style.position = "fixed";
+    pop.style.visibility = "hidden";
+    pop.style.top = "0px";
+    pop.style.left = "0px";
+    const w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+    let top = r.bottom + 4;
+    if (top + h > vh - 8 && r.top - 4 - h >= 8) top = r.top - 4 - h;
+    else if (top + h > vh - 8) top = Math.max(8, vh - 8 - h);
+    const left = Math.min(Math.max(8, r.left), vw - 8 - w);
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+    pop.style.visibility = "";
+  }, closeUsel2 = function(d) {
+    d.open = false;
+    if (d.dataset.orig !== void 0 && uSel(d) !== d.dataset.orig) {
+      const tr = d.closest("tr"), b = tr && tr.querySelector("[data-save]");
+      if (b) saveP(b.dataset.save, b);
+    }
+    delete d.dataset.orig;
+  };
+  var applyProducts = applyProducts2, art = art2, renderCats = renderCats2, card = card2, renderGrid = renderGrid2, totals = totals2, rateFor = rateFor2, saveCart = saveCart2, addItem = addItem2, confirmQ = confirmQ2, rmItem = rmItem2, renderCount = renderCount2, isOpen = isOpen2, firstDay = firstDay2, closedMsg = closedMsg2, delivDays = delivDays2, dayLabel = dayLabel2, delivDay = delivDay2, renderDrawer = renderDrawer2, cartSum = cartSum2, sumHTML = sumHTML2, formHTML = formHTML2, fillForm = fillForm2, orderText = orderText2, doneHTML = doneHTML2, meHTML = meHTML2, openMe = openMe2, openD = openD2, closeD = closeD2, renderAdmin = renderAdmin2, unitLabel = unitLabel2, unitPick = unitPick2, renderUnits = renderUnits2, renderProducts = renderProducts2, shrink = shrink2, endDrag = endDrag2, addP = addP2, pickList = pickList2, subAdmin = subAdmin2, subProducts = subProducts2, lockLeft = lockLeft2, showPw = showPw2, route = route2, renderMe = renderMe2, fitTip = fitTip2, placeUsel = placeUsel2, closeUsel = closeUsel2;
+  const SHOP = {
+    name: "伸港鄉鮮蔬訂購",
+    phone: "0953-699-172",
+    // 例如 '04-7980000'，空白則顯示「待設定」
+    line: "@626ytmyx",
+    // LINE 官方帳號 ID，例如 '@shengangveg'
+    // 運費 = 商品總價 × 費率；from 為「滿多少元」起適用
+    feeTiers: [{ from: 0, rate: 0.1 }],
+    // 一律收總價 10% 運費（ALLEN 2026-12-20）
+    open: "14:00",
+    // 每日開放下單時間
+    cutoff: "20:00",
+    // 每日截止下單時間
+    slots: ["14:00–15:00", "15:00–16:00", "16:00–17:00", "17:00–18:00", "18:00–19:00", "19:00–20:00"],
+    // 送達時段
+    days: 7
+    // 可選幾天內送達（從隔天起算）
+  };
+  const VILLAGES = ["大同村", "新港村", "什股村", "蚵寮村", "全興村", "溪底村", "泉州村", "泉厝村", "汴頭村", "七嘉村", "定興村", "海尾村", "埤墘村", "曾家村"];
+  const CATS = [["all", "全部商品"], ["leaf", "葉菜"], ["root", "根莖瓜果"], ["mush", "菇類・豆腐"], ["herb", "蔥薑蒜辛香"], ["egg", "蛋品"], ["dry", "乾貨・加工"], ["meat", "肉品"]];
+  const GUIDE = {
+    all: "每天清晨採收，依當日產量上架。<b>葉菜類</b>建議兩天內食用完畢；<b>根莖瓜果</b>可冷藏保存一週。",
+    leaf: "<b>皇宮菜</b>適合薑絲清炒；<b>青江菜</b>是湯麵的好搭檔；<b>小白菜</b>快炒、煮湯都合適；<b>茼蒿</b>是火鍋必備。",
+    root: "<b>高麗菜</b>、<b>白蘿蔔</b>冬天最甜；<b>番茄</b>常溫放熟再冰更好吃。",
+    mush: "菇類請冷藏，料理前再清洗；<b>板豆腐</b>當天食用最佳。",
+    herb: "<b>青蔥</b>洗淨切段冷凍可保存一個月；<b>老薑</b>放通風處即可。",
+    egg: "在地雞蛋每日集蛋，請冷藏保存。"
+  };
+  const P = [
+    ["V203", "leaf", "高麗菜(初秋)", "", null, "cab", "#8fcf7a", ["斤", "顆"], "V203"],
+    ["V519", "leaf", "大陸妹 (大A菜)", "", null, "leaf", "#8bd36b", ["斤", "顆"], "V519"],
+    ["V206", "leaf", "菠菜", "", null, "leaf", "#2f8a4c", ["斤", "把"], "V206"],
+    ["V232", "leaf", "地瓜葉菜 (撕清)", "", null, "leaf", "#3f9f5a", ["斤"], "V232"],
+    ["V132", "root", "洋芋(馬鈴薯)(進口.大)", "", null, "onion", "#d8b47a", ["斤", "粒"], "V132"],
+    ["V120", "root", "紅蘿蔔", "", null, "root", "#f07b2d", ["斤", "條"], "V120"],
+    ["V121", "root", "白蘿蔔(台)", "", null, "root", "#efe9dc", ["斤", "條"], "V121"],
+    ["V122", "root", "白蘿蔔(手工.切片)", "", null, "root", "#efe9dc", ["斤"], "V122"],
+    ["V309", "root", "黃地瓜", "", null, "root", "#c98a4b", ["斤", "粒"], "V309"],
+    ["V4022", "root", "泰國蘆筍(去皮)", "", null, "corn", "#7fb85a", ["斤"], "V4022"],
+    ["V508", "root", "玉米條(去皮)", "", null, "corn", "#f2c94c", ["斤", "條"], "V508"],
+    ["nmxvlezsk", "root", "牛番茄 2兩", "", null, "tom", "#e2483d", ["斤", "粒"], ""],
+    ["V5074", "root", "牛番茄 4兩", "", null, "tom", "#e2483d", ["斤", "粒"], "V5074"],
+    ["V129", "root", "青椒", "", null, "pepper", "#3f9f45", ["斤", "條"], "V129"],
+    ["V130", "root", "紅甜椒", "", null, "pepper", "#d9362b", ["斤", "條"], "V130"],
+    ["V131", "root", "黃甜椒", "", null, "pepper", "#f2c230", ["斤", "條"], "V131"],
+    ["V4253", "mush", "鴻禧菇(日)", "", null, "mush", "#d8c3a1", ["包"], "V4253"],
+    ["V4243", "mush", "美白菇(日)", "", null, "mush", "#f1ece0", ["包"], "V4243"],
+    ["V418", "mush", "鮮香菇(中)", "", null, "mush", "#8a5a3b", ["斤", "朵"], "V418"],
+    ["V4252", "mush", "杏仁菇(B)", "", null, "mush", "#e6d6b8", ["斤"], "V4252"],
+    ["V511", "mush", "木耳", "", null, "mush", "#3b2e2a", ["斤"], "V511"],
+    ["V512", "mush", "木耳絲", "", null, "mush", "#3b2e2a", ["斤"], "V512"],
+    ["N342", "mush", "炸豆皮", "", null, "tofu", "#e0b062", ["條"], "N342"],
+    ["V544", "mush", "中華豆腐(非基改)", "", null, "tofu", "#f6f1e3", ["盒"], "V544"],
+    ["V546", "mush", "雞蛋豆腐", "", null, "tofu", "#f4dc8a", ["盒"], "V546"],
+    ["W1068", "mush", "蒟蒻塊(小白板)", "", null, "tofu", "#e9e6df", ["包"], "W1068"],
+    ["V104", "herb", "蒜末", "", null, "onion", "#f1ece0", ["斤"], "V104"],
+    ["V103", "herb", "蒜仁", "", null, "onion", "#f1ece0", ["斤"], "V103"],
+    ["V117", "herb", "洋蔥(進口.大)", "", null, "onion", "#c98a4b", ["斤"], "V117"],
+    ["V101", "herb", "蔥", "", null, "leaf", "#3fa55e", ["斤"], "V101"],
+    ["V1021", "herb", "蔥花", "", null, "leaf", "#3fa55e", ["斤"], "V1021"],
+    ["N435", "egg", "洗選蛋", "", null, "egg", "#f2dcc0", ["盒"], "N435"],
+    ["N433", "egg", "皮蛋", "", null, "egg", "#5b4a3a", ["顆"], "N433"],
+    ["N434", "egg", "鹹蛋", "", null, "egg", "#e8eef0", ["顆"], "N434"],
+    ["N339", "dry", "蝦米", "", null, "rice", "#f0a070", ["斤"], "N339"],
+    ["N321", "dry", "油蔥酥(600g)", "", null, "rice", "#d9a35a", ["包"], "N321"],
+    ["N213", "dry", "愛之花生麵筋", "", null, "rice", "#e8c27a", ["罐"], "N213"],
+    ["W231", "meat", "三層肉", "", null, "meat", "#e9967a", ["斤"], "W231"],
+    ["W230", "meat", "赤肉絲", "", null, "meat", "#c9584a", ["斤"], "W230"],
+    ["W233", "meat", "絞肉", "", null, "meat", "#d56b5a", ["斤"], "W233"],
+    ["W2725", "meat", "雞腿-去骨", "", null, "meat", "#f0b48a", ["斤"], "W2725"],
+    ["W2472", "meat", "老鼠肉", "", null, "meat", "#c9584a", ["斤"], "W2472"],
+    ["W249", "meat", "胛心肉", "", null, "meat", "#d56b5a", ["斤"], "W249"],
+    ["V304", "root", "絲瓜", "", null, "gourd", "#5f9e4b", ["斤", "條"], "V304"]
+  ].map((a, i) => {
+    var _a2;
+    return { id: a[0], code: (_a2 = a[8]) != null ? _a2 : a[0], cat: a[1], name: a[2], unit: a[3], units: a[7] || [], price: null, kind: a[5], col: a[6], tip: "", tag: "", on: true, ord: i * 10 };
+  });
+  const CATALOG_AT = 1797751403e3;
+  const KINDS = ["leaf", "cab", "root", "tom", "gourd", "corn", "pepper", "onion", "mush", "tofu", "egg", "rice", "meat"];
+  const KIND_BY_CAT = { leaf: ["leaf", "#4aa860"], root: ["root", "#f07b2d"], mush: ["mush", "#d8c3a1"], herb: ["onion", "#3fa55e"], egg: ["egg", "#f2dcc0"], dry: ["rice", "#e8c27a"], meat: ["meat", "#c9584a"] };
+  let PROD = P.map((p) => __spreadValues({}, p));
+  let byId = Object.fromEntries(PROD.map((p) => [p.id, p]));
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const nt = (n) => "NT$" + n.toLocaleString("zh-TW");
+  const store = { get(k, d) {
+    var _a2;
+    try {
+      return (_a2 = JSON.parse(localStorage.getItem(k))) != null ? _a2 : d;
+    } catch (e) {
+      return d;
+    }
+  }, set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+    }
+  } };
+  let UNITS = ["斤", "兩", "把", "包", "盒", "粒", "條", "罐", "顆", "朵"];
+  const unitsOf = (p) => {
+    const u = (p && p.units || []).filter((x) => UNITS.includes(x));
+    return u.length ? u : UNITS;
+  };
+  const defU = (p) => p && p.units && p.units.length ? unitsOf(p)[0] : /把/.test(p.unit || "") ? "把" : /兩/.test(p.unit || "") ? "兩" : "斤";
+  let cart = store.get("sg_cart", {});
+  for (const k in cart) {
+    const v = cart[k];
+    if (typeof v === "number") cart[k] = { q: v, u: byId[k] ? defU(byId[k]) : "斤" };
+    else if (!v || typeof v !== "object" || typeof v.u !== "string") delete cart[k];
+  }
+  let cat = "all", view = "cart", lastOrder = null;
+  let db = null, uid = null;
+  $("#ftCut").textContent = `隨時可下單：${SHOP.cutoff} 前下單最快隔天送達，${SHOP.cutoff} 後最快後天；送達時段 14:00～20:00。`;
+  $("#ftContact").innerHTML = `訂單確認電話：${SHOP.phone ? `<a href="tel:${esc(SHOP.phone.replace(/\D/g, ""))}">${esc(SHOP.phone)}</a>` : "待設定"}<br>LINE：${SHOP.line ? `<a href="https://line.me/R/ti/p/${encodeURIComponent(SHOP.line)}" target="_blank" rel="noopener">${esc(SHOP.line)}（加好友）</a>` : "待設定"}`;
+  renderCats2();
+  const imgSrc = (v) => v.startsWith("data:") ? v : "/_blob/" + v;
+  const pic = (p, cls) => p.img ? `<img class="${cls || ""}" src="${imgSrc(p.img)}" alt="${esc(p.name)}" loading="lazy">` : art2(p.kind, p.col);
+  const priceHTML = (v) => v == null ? "" : `<div class="price">${nt(v)}</div>`;
+  const money = (v) => v == null ? "" : nt(v);
+  const opened = /* @__PURE__ */ new Set();
+  const items = () => Object.entries(cart).filter(([id]) => byId[id] && byId[id].on).map(([id, c]) => __spreadProps(__spreadValues({}, byId[id]), { q: +c.q || 0, u: c.u }));
+  const amt = (i) => i.price != null && i.u === defU(i) ? Math.round(i.price * i.q) : null;
+  const pct = (r) => Math.round(r * 100) + "%";
+  let qId = null;
+  let lastN = -1;
+  const mins = (t) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  function submit(e) {
+    return __async(this, null, function* () {
+      e.preventDefault();
+      const v = (id) => $("#" + id).value.trim();
+      const o = { name: v("fName"), phone: v("fPhone"), vil: v("fVil"), addr: v("fAddr"), day: v("fDay"), dayText: dayLabel2(v("fDay")), slot: v("fSlot"), pay: "貨到付款", note: v("fNote") };
+      const miss = [["name", "姓名"], ["phone", "電話"], ["vil", "村別"], ["addr", "地址"]].filter(([k]) => !o[k]).map((x) => x[1]);
+      if (!isOpen2()) {
+        $("#ferr").textContent = closedMsg2();
+        return;
+      }
+      if (items().some((i) => !(i.q > 0))) {
+        $("#ferr").textContent = "購物車有品項數量是 0，請回購物車填寫數量或刪除。";
+        return;
+      }
+      if (!delivDays2().some((d) => d.v === o.day)) {
+        const s = $("#fDay");
+        s.innerHTML = delivDays2().map((d) => `<option value="${d.v}">${d.i === 1 ? "明天 " : d.i === 2 ? "後天 " : ""}${d.t}</option>`).join("");
+        $("#ferr").textContent = "已過 " + SHOP.cutoff + "，最快送達日期已更新，請重新選擇送達日期。";
+        return;
+      }
+      if (miss.length) {
+        $("#ferr").textContent = "請填寫：" + miss.join("、");
+        return;
+      }
+      if (!/^0\d[\d\- ]{7,11}$/.test(o.phone)) {
+        $("#ferr").textContent = "電話號碼格式不太對，請再確認。";
+        return;
+      }
+      store.set("sg_me", { name: o.name, phone: o.phone, vil: o.vil, addr: o.addr });
+      const t = totals2(), now = /* @__PURE__ */ new Date();
+      Object.assign(o, __spreadProps(__spreadValues({
+        items: items().map((i) => ({ id: i.id, code: i.code || "", name: i.name, unit: i.unit, price: i.price, q: i.q, u: i.u, amt: amt(i) }))
+      }, t), {
+        status: "新訂單",
+        at: now.getTime(),
+        no: `SG${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+      }));
+      $("#submit").disabled = true;
+      $("#submit").textContent = "送出中…";
+      o.saved = false;
+      if (db && uid) {
+        try {
+          const _a2 = o, { saved } = _a2, rest = __objRest(_a2, ["saved"]);
+          yield Promise.race([(() => __async(null, null, function* () {
+            const ref = db.doc("orders/" + uid);
+            const snap = yield ref.get();
+            const list = snap.exists ? [...snap.data().list || []] : [];
+            list.push(rest);
+            yield ref.set({ list: list.slice(-50), at: rest.at });
+          }))(), new Promise((_, r) => setTimeout(() => r(), 8e3))]);
+          o.saved = true;
+        } catch (err) {
+        }
+      }
+      lastOrder = o;
+      cart = {};
+      store.set("sg_cart", cart);
+      view = "done";
+      renderDrawer2();
+      renderGrid2();
+      renderCount2();
+    });
+  }
+  let orders = [], unsub = null;
+  function saveUnits() {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      const m = $("#uMsg");
+      if (!db) {
+        try {
+          db = (yield Promise.race([(_b2 = (_a2 = window.claude) == null ? void 0 : _a2.use) == null ? void 0 : _b2.call(_a2, "db"), new Promise((r) => setTimeout(() => r(null), 15e3))])) || null;
+        } catch (e) {
+        }
+        if (db) subProducts2();
+      }
+      renderUnits2();
+      renderProducts2();
+      if (!db) {
+        m.textContent = "請先登入才能儲存";
+        return;
+      }
+      m.textContent = "儲存中…";
+      try {
+        yield db.doc("products/_units").set({ list: UNITS, at: Date.now() });
+        m.textContent = "已儲存";
+      } catch (e) {
+        m.textContent = /perm|denied|forbid|403/i.test(String(e && (e.code || e.message))) ? "沒有權限" : "儲存失敗：" + String(e && e.message || "").slice(0, 40);
+      }
+      setTimeout(() => {
+        if (m.textContent === "已儲存") m.textContent = "";
+      }, 2500);
+    });
+  }
+  let tab = "o", pcat = "all";
+  let assets = null;
+  function getAssets() {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      if (assets) return assets;
+      try {
+        assets = (yield Promise.race([(_b2 = (_a2 = window.claude) == null ? void 0 : _a2.use) == null ? void 0 : _b2.call(_a2, "assets"), new Promise((r) => setTimeout(() => r(null), 15e3))])) || null;
+      } catch (e) {
+        assets = null;
+      }
+      return assets;
+    });
+  }
+  function uploadPhoto(id, input) {
+    return __async(this, null, function* () {
+      const file = input.files && input.files[0], tr = input.closest("tr");
+      if (!file || !tr) return;
+      const lab = input.closest(".up").querySelector("span"), sv = tr.querySelector("[data-save]");
+      let er = tr.querySelector(".upe");
+      if (!er) {
+        er = document.createElement("span");
+        er.className = "upe";
+        input.closest(".thumb").after(er);
+      }
+      er.textContent = "";
+      lab.textContent = "上傳中…";
+      try {
+        let ref = "", show = "";
+        const a = yield getAssets();
+        if (a) {
+          try {
+            const { blob } = yield shrink2(file, 900, 0.85);
+            const r = yield a.upload(blob);
+            ref = r.id;
+            show = r.url;
+          } catch (e) {
+            er.textContent = "（改用備用方式）";
+          }
+        }
+        if (!ref) {
+          const { url } = yield shrink2(file, 480, 0.72);
+          if (url.length > 4e5) throw new Error("照片太大，請換一張");
+          ref = url;
+          show = url;
+        }
+        tr.dataset.img = ref;
+        tr.querySelector(".tp").innerHTML = "";
+        const im = new Image();
+        im.src = show;
+        im.alt = "";
+        tr.querySelector(".tp").append(im);
+        yield saveP(id, sv);
+        if (sv.textContent !== "已儲存") throw new Error(sv.textContent === "沒有權限" ? "沒有儲存權限，請用店家的 claude.ai 帳號登入" : sv.textContent);
+        lab.textContent = "換照片";
+        er.textContent = "";
+      } catch (e) {
+        lab.textContent = "上傳照片";
+        er.textContent = "上傳失敗：" + (e && e.message ? e.message : "請再試一次");
+      }
+      input.value = "";
+    });
+  }
+  function saveP(id, btn) {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      const tr = btn.closest("tr"), g = (f) => tr.querySelector(`[data-f="${f}"]`);
+      const name = g("name").value.trim();
+      if (!name) {
+        btn.textContent = "請填菜名";
+        return;
+      }
+      const pv = g("price").value.trim();
+      const data = { units: UNITS.filter((u) => [...tr.querySelectorAll("[data-uu]:checked")].some((x) => x.value === u)), cat: g("cat").value, code: g("code").value.trim(), name, tip: g("tip").value.trim(), price: pv === "" ? null : Math.max(0, Math.round(+pv)), on: g("on").checked, img: tr.dataset.img || "", ord: byId[id] ? byId[id].ord : 1e9, at: Date.now() };
+      if (!db) {
+        try {
+          db = (yield Promise.race([(_b2 = (_a2 = window.claude) == null ? void 0 : _a2.use) == null ? void 0 : _b2.call(_a2, "db"), new Promise((r) => setTimeout(() => r(null), 15e3))])) || null;
+        } catch (e) {
+        }
+        if (db) subProducts2();
+      }
+      if (!db) {
+        btn.textContent = "請先登入";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "儲存中…";
+      try {
+        yield db.doc("products/" + id).set(data);
+        btn.textContent = "已儲存";
+      } catch (e) {
+        btn.textContent = /perm|denied|forbid|403/i.test(String(e && (e.code || e.message))) ? "沒有權限" : "儲存失敗：" + String(e && (e.message || e.code) || "").slice(0, 60);
+      }
+      btn.disabled = false;
+      setTimeout(() => {
+        if (btn.textContent === "已儲存") btn.textContent = "";
+      }, 2500);
+    });
+  }
+  function delP(id, btn) {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      if (btn.dataset.sure !== "1") {
+        btn.dataset.sure = "1";
+        btn.textContent = "確定刪除？";
+        btn.style.background = "#b3261e";
+        btn.style.color = "#fff";
+        setTimeout(() => {
+          if (btn.isConnected && btn.dataset.sure === "1") {
+            btn.dataset.sure = "";
+            btn.textContent = "刪除";
+            btn.style.background = "";
+            btn.style.color = "#b3261e";
+          }
+        }, 4e3);
+        return;
+      }
+      btn.dataset.sure = "";
+      const p = byId[id], name = p && p.name || "";
+      const saved = P.some((x) => x.id === id) || p && p.at;
+      if (saved || db) {
+        if (!db) {
+          try {
+            db = (yield Promise.race([(_b2 = (_a2 = window.claude) == null ? void 0 : _a2.use) == null ? void 0 : _b2.call(_a2, "db"), new Promise((r) => setTimeout(() => r(null), 15e3))])) || null;
+          } catch (e) {
+          }
+          if (db) subProducts2();
+        }
+        if (!db) {
+          btn.textContent = "請先登入";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "刪除中…";
+        try {
+          yield db.doc("products/" + id).set({ del: true, at: Date.now() });
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = /perm|denied|forbid|403/i.test(String(e && (e.code || e.message))) ? "沒有權限" : "刪除失敗";
+          return;
+        }
+      }
+      PROD = PROD.filter((x) => x.id !== id);
+      delete byId[id];
+      renderProducts2();
+      renderGrid2();
+      renderCount2();
+      $("#pMsg").textContent = name ? `　已刪除「${name}」。` : "";
+    });
+  }
+  let drag = null;
+  document.addEventListener("pointerdown", (e) => {
+    const g = e.target.closest && e.target.closest("[data-grip]");
+    if (!g) return;
+    const tr = g.closest("tr");
+    if (!tr) return;
+    e.preventDefault();
+    drag = { tr, id: tr.dataset.p, pid: e.pointerId };
+    tr.classList.add("drag");
+    try {
+      g.setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    e.preventDefault();
+    const tb = $("#pRows"), rows = [...tb.querySelectorAll("tr[data-p]")].filter((r) => r !== drag.tr);
+    let before = null;
+    for (const r of rows) {
+      const b = r.getBoundingClientRect();
+      if (e.clientY < b.top + b.height / 2) {
+        before = r;
+        break;
+      }
+    }
+    if (before !== drag.tr.nextElementSibling) tb.insertBefore(drag.tr, before);
+    if (e.clientY < 60) scrollBy(0, -12);
+    else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
+  }, { passive: false });
+  document.addEventListener("pointerup", endDrag2);
+  document.addEventListener("pointercancel", endDrag2);
+  function saveOrder() {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      const vis = [...$("#pRows").querySelectorAll("tr[data-p]")].map((r) => r.dataset.p), set = new Set(vis);
+      let i = 0;
+      const all = PROD.map((p) => set.has(p.id) ? byId[vis[i++]] : p).filter(Boolean);
+      const changed = [];
+      all.forEach((p, k) => {
+        const o = (k + 1) * 10;
+        if (p.ord !== o) {
+          p.ord = o;
+          changed.push(p);
+        }
+      });
+      PROD = all;
+      renderGrid2();
+      if (!changed.length) return;
+      const m = $("#ordMsg");
+      if (!db) {
+        try {
+          db = (yield Promise.race([(_b2 = (_a2 = window.claude) == null ? void 0 : _a2.use) == null ? void 0 : _b2.call(_a2, "db"), new Promise((r) => setTimeout(() => r(null), 15e3))])) || null;
+        } catch (e) {
+        }
+        if (db) subProducts2();
+      }
+      if (!db) {
+        m.textContent = "（請先登入管理員帳號才能儲存順序）";
+        return;
+      }
+      m.textContent = "順序儲存中…";
+      try {
+        yield Promise.all(changed.filter((p) => p.name).map((p) => {
+          var _a3;
+          return db.doc("products/" + p.id).set({ units: p.units || [], cat: p.cat, code: p.code || "", name: p.name, tip: p.tip || "", price: (_a3 = p.price) != null ? _a3 : null, on: p.on !== false, img: p.img || "", ord: p.ord, at: Date.now() });
+        }));
+        m.textContent = "順序已儲存";
+        setTimeout(() => {
+          if (m.textContent === "順序已儲存") m.textContent = "";
+        }, 2500);
+      } catch (e) {
+        m.textContent = /perm|denied|forbid|403/i.test(String(e && (e.code || e.message))) ? "沒有權限儲存順序" : "順序儲存失敗，請再試一次";
+      }
+    });
+  }
+  let subP = false;
+  const PW_HASH = "42467eab299357efea2b060fc07d919cb3af5e5481f9f64c11f9d34453d82e8f";
+  const ss = { get(k) {
+    try {
+      return sessionStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }, set(k, v) {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch (e) {
+    }
+  } };
+  const authed = () => ss.get("sg_admin") === "1";
+  function checkPw(e) {
+    return __async(this, null, function* () {
+      e.preventDefault();
+      const left = lockLeft2();
+      if (left) {
+        $("#pwErr").textContent = `錯誤太多次，請 ${Math.ceil(left / 6e4)} 分鐘後再試。`;
+        return;
+      }
+      let h = "";
+      try {
+        const buf = yield crypto.subtle.digest("SHA-256", new TextEncoder().encode("sg-veg:" + $("#pwIn").value));
+        h = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch (err) {
+      }
+      if (h === PW_HASH) {
+        store.set("sg_lock", { n: 0, until: 0 });
+        ss.set("sg_admin", "1");
+        $("#pwBox").hidden = true;
+        if (location.hash === "#admin") route2();
+        else location.hash = "admin";
+        return;
+      }
+      const l = store.get("sg_lock", { n: 0, until: 0 });
+      l.n = (l.until && l.until < Date.now() ? 0 : l.n) + 1;
+      l.until = 0;
+      if (l.n >= 3) {
+        l.until = Date.now() + 6e5;
+        l.n = 0;
+        $("#pwErr").textContent = "密碼錯誤 3 次，請 10 分鐘後再試。";
+      } else $("#pwErr").textContent = `密碼錯誤，還可以再試 ${3 - l.n} 次。`;
+      store.set("sg_lock", l);
+      $("#pwIn").value = "";
+    });
+  }
+  let taps = [];
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#logoIcon")) {
+      e.preventDefault();
+      const n = Date.now();
+      taps = taps.filter((x) => n - x < 2e3);
+      taps.push(n);
+      if (taps.length >= 5) {
+        taps = [];
+        if (authed()) location.hash = "admin";
+        else showPw2();
+      }
+      return;
+    }
+    const t = e.target.closest("button,[data-c]");
+    if (!t) return;
+    if (t.id === "pwCancel") {
+      $("#pwBox").hidden = true;
+      return;
+    }
+    if (t.id === "qCancel") {
+      $("#qBox").hidden = true;
+      return;
+    }
+    if (t.dataset.pv) {
+      const id = t.dataset.pv;
+      opened.has(id) ? opened.delete(id) : opened.add(id);
+      renderGrid2();
+      return;
+    }
+    if (t.dataset.a) addItem2(t.dataset.a);
+    else if (t.dataset.open) openD2();
+    else if (t.dataset.rm) rmItem2(t.dataset.rm);
+    else if (t.dataset.pc) {
+      pcat = t.dataset.pc;
+      renderProducts2();
+    } else if (t.dataset.c) {
+      cat = t.dataset.c;
+      document.querySelectorAll("#cats button").forEach((b) => b.setAttribute("aria-pressed", b === t));
+      renderGrid2();
+    } else if (t.id === "cartBtn") openD2();
+    else if (t.id === "meClear") {
+      try {
+        localStorage.removeItem("sg_me");
+      } catch (e2) {
+      }
+      renderMe2();
+      openMe2();
+    } else if (t.id === "closeD" || t.id === "keep") closeD2();
+    else if (t.id === "toForm") {
+      view = "form";
+      renderDrawer2();
+    } else if (t.id === "back") {
+      view = "cart";
+      renderDrawer2();
+    } else if (t.id === "newO") {
+      view = "cart";
+      closeD2();
+    } else if (t.id === "copyO") {
+      navigator.clipboard.writeText(orderText2(lastOrder)).then(() => t.textContent = "已複製", () => t.textContent = "無法複製，請長按上方文字選取");
+    } else if (t.dataset.tab) {
+      tab = t.dataset.tab;
+      document.querySelectorAll(".atabs button").forEach((b) => b.setAttribute("aria-pressed", b === t));
+      $("#tabP").hidden = tab !== "p";
+      $("#tabO").hidden = tab !== "o";
+      if (tab === "p") renderProducts2();
+    } else if (t.dataset.save) saveP(t.dataset.save, t);
+    else if (t.dataset.addp) addP2();
+    else if (t.dataset.mv) {
+      const tr = t.closest("tr"), tb = tr.parentNode;
+      if (t.dataset.mv === "-1") {
+        const pv = tr.previousElementSibling;
+        if (pv && pv.dataset.p) tb.insertBefore(tr, pv);
+      } else {
+        const nx = tr.nextElementSibling;
+        if (nx) tb.insertBefore(nx, tr);
+      }
+      saveOrder();
+      tr.querySelector(`[data-mv="${t.dataset.mv}"]`).focus();
+    } else if (t.dataset.urm) {
+      const u = t.dataset.urm;
+      if (UNITS.length <= 1) return;
+      UNITS = UNITS.filter((x) => x !== u);
+      saveUnits();
+    } else if (t.id === "uAdd") {
+      const v = $("#uNew").value.trim().slice(0, 6);
+      if (!v) return;
+      if (!UNITS.includes(v)) UNITS = [...UNITS, v];
+      $("#uNew").value = "";
+      saveUnits();
+    } else if (t.dataset.del) delP(t.dataset.del, t);
+    else if (t.id === "copyPick") {
+      navigator.clipboard.writeText(pickList2()).then(() => t.textContent = "已複製", () => t.textContent = "無法複製");
+    }
+  });
+  document.addEventListener("submit", (e) => {
+    if (e.target.id === "pwf") {
+      checkPw(e);
+      return;
+    }
+    if (e.target.id === "qf") {
+      confirmQ2(e);
+      return;
+    }
+    if (e.target.id === "of") submit(e);
+    else if (e.target.id === "mf") {
+      e.preventDefault();
+      const v = (id) => $("#" + id).value.trim(), ph = v("mPhone");
+      if (ph && !/^0\d[\d\- ]{7,11}$/.test(ph)) {
+        $("#merr").textContent = "電話號碼格式不太對，請再確認。";
+        return;
+      }
+      store.set("sg_me", { phone: ph, name: v("mName"), vil: v("mVil"), addr: v("mAddr") });
+      renderMe2();
+      $("#merr").textContent = "已儲存";
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const d = e.target.dataset;
+    if (d.qi && cart[d.qi]) {
+      cart[d.qi].q = Math.max(0, +e.target.value || 0);
+      saveCart2();
+      $("#cSum").innerHTML = cartSum2(totals2());
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.dataset.qu && cart[e.target.dataset.qu]) {
+      cart[e.target.dataset.qu].u = e.target.value;
+      saveCart2();
+      $("#cSum").innerHTML = cartSum2(totals2());
+      return;
+    }
+    if (e.target.dataset.st && db) {
+      const u = e.target.dataset.st, i = +e.target.dataset.i, v = e.target.value, ref = db.doc("orders/" + u);
+      ref.get().then((sn) => {
+        if (!sn.exists) return;
+        const list = (sn.data().list || []).map((x) => __spreadValues({}, x));
+        if (list[i]) {
+          list[i].status = v;
+          return ref.update({ list });
+        }
+      }).catch(() => {
+      });
+    } else if (e.target.id === "fStat" || e.target.id === "fDate") renderAdmin2();
+  });
+  $("#scrim").addEventListener("click", closeD2);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("#qBox").hidden) {
+        $("#qBox").hidden = true;
+        return;
+      }
+      closeD2();
+    }
+  });
+  $("#q").addEventListener("input", () => {
+    $("#qClr").hidden = !$("#q").value;
+    renderGrid2();
+  });
+  $("#qClr").addEventListener("click", () => {
+    $("#q").value = "";
+    $("#qClr").hidden = true;
+    renderGrid2();
+    $("#q").blur();
+  });
+  $("#q").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("#q").blur();
+    }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches("input,textarea") && !a.contains(e.target) && !(e.target.closest && e.target.closest("input,textarea,select,label,#qClr"))) a.blur();
+  });
+  addEventListener("hashchange", route2);
+  renderGrid2();
+  renderCount2();
+  renderProducts2();
+  renderMe2();
+  route2();
+  (_b = (_a = window.claude) == null ? void 0 : _a.use) == null ? void 0 : _b.call(_a, "user").then((u) => u && u.id()).then((id) => {
+    uid = id || null;
+  }).catch(() => {
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.matches && e.target.matches("[data-uu]")) {
+      const d = e.target.closest("details");
+      d.querySelector("summary").textContent = unitLabel2([...d.querySelectorAll("[data-uu]:checked")].map((x) => x.value));
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target.matches && e.target.matches("textarea[data-f=tip]")) fitTip2(e.target);
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t.dataset || !t.dataset.f || !t.closest("#pRows")) return;
+    const tr = t.closest("tr"), b = tr && tr.querySelector("[data-save]");
+    if (!b) return;
+    if (t.dataset.f === "name" && !t.value.trim()) return;
+    saveP(b.dataset.save, b);
+  });
+  addEventListener("scroll", () => document.querySelectorAll("details.usel[open]").forEach(placeUsel2), true);
+  addEventListener("resize", () => document.querySelectorAll("details.usel[open]").forEach(placeUsel2));
+  const uSel = (d) => [...d.querySelectorAll("[data-uu]:checked")].map((x) => x.value).join(",");
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (d.classList && d.classList.contains("usel")) {
+      if (d.open) {
+        d.dataset.orig = uSel(d);
+        placeUsel2(d);
+        document.querySelectorAll("details.usel[open]").forEach((o) => {
+          if (o !== d) closeUsel2(o);
+        });
+      }
+    }
+  }, true);
+  document.addEventListener("pointerdown", (e) => {
+    document.querySelectorAll("details.usel[open]").forEach((d) => {
+      if (!d.contains(e.target)) closeUsel2(d);
+    });
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.id === "uNew" && e.key === "Enter") {
+      e.preventDefault();
+      $("#uAdd").click();
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (e.target.dataset && e.target.dataset.up) uploadPhoto(e.target.dataset.up, e.target);
+  });
+  (_d = (_c = window.claude) == null ? void 0 : _c.use) == null ? void 0 : _d.call(_c, "db").then((d) => {
+    db = d;
+    subProducts2();
+    if (location.hash === "#admin") {
+      renderAdmin2();
+      subAdmin2();
+    }
+  }).catch(() => {
+  });
 }
 </script>
 <script>
-(function(){const $=s=>document.querySelector(s),F=window.SG_FB;
-function show(u){$('#fbIn').hidden=!!u;$('#fbIn').style.display=u?'none':'inline-flex';$('#fbOut').hidden=!u;$('#fbOut').style.display=u?'inline-flex':'none';$('#fbWho').textContent=u?('已登入：'+(u.email||'')):'';}
-F.onUser(show);
-async function go(){const m=$('#fbMsg');m.textContent='登入中…';try{await F.login($('#fbEmail').value.trim(),$('#fbPw').value);$('#fbPw').value='';m.textContent='登入成功'}catch(e){m.textContent=e.message}}
-$('#fbGo').onclick=go;$('#fbPw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-$('#fbBye').onclick=async()=>{await F.logout();$('#fbMsg').textContent='已登出'};
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+(function() {
+  const $ = (s) => document.querySelector(s), F = window.SG_FB;
+  function show(u) {
+    $("#fbIn").hidden = !!u;
+    $("#fbIn").style.display = u ? "none" : "inline-flex";
+    $("#fbOut").hidden = !u;
+    $("#fbOut").style.display = u ? "inline-flex" : "none";
+    $("#fbWho").textContent = u ? "已登入：" + (u.email || "") : "";
+  }
+  F.onUser(show);
+  function go() {
+    return __async(this, null, function* () {
+      const m = $("#fbMsg");
+      m.textContent = "登入中…";
+      try {
+        yield F.login($("#fbEmail").value.trim(), $("#fbPw").value);
+        $("#fbPw").value = "";
+        m.textContent = "登入成功";
+      } catch (e) {
+        m.textContent = e.message;
+      }
+    });
+  }
+  $("#fbGo").onclick = go;
+  $("#fbPw").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      go();
+    }
+  });
+  $("#fbBye").onclick = () => __async(null, null, function* () {
+    yield F.logout();
+    $("#fbMsg").textContent = "已登出";
+  });
 })();
 </script>
 </body>
