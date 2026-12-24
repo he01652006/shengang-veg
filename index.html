@@ -338,9 +338,9 @@ new MutationObserver(() => {
 <div id="shop">
 <section class="hero"><div class="wrap"><div class="panel">
  <div class="txt">
-  <span class="kick"><i></i>伸港鄉 14 村專屬・貨到付現</span>
+  <span class="kick"><i></i>伸港鄉 14 村專屬・貨到付款</span>
   <h1>今天下單，<br>選好時間送到你家</h1>
-  <p class="lead">蔬菜、蛋、肉一次買齊。<span id="etaPre">20:00 前下單</span>，最快 <b id="eta">明天</b> 14:00–20:00 送達，運費總價 10%。</p>
+  <p class="lead">蔬菜、蛋、肉一次買齊。<span id="etaPre">20:00 前下單</span>，最快 <b id="eta">明天</b> 14:00–20:00 送達，不另收運費。</p>
   <div class="hbtns"><button type="button" class="hb1" data-nav="shop">開始買菜</button><button type="button" class="hb2" data-nav="recipes">看食譜料理下單</button></div>
   <p class="nowt">🕘 現在時間 <b id="nowT"></b></p>
  </div>
@@ -387,7 +387,7 @@ new MutationObserver(() => {
  </div>
  <div id="tabO">
  <div class="kpis" id="kpis"></div>
- <div class="tools"><div class="r"><select id="fStat" aria-label="訂單狀態"><option value="">全部狀態</option><option>新訂單</option><option>備貨中</option><option>配送中</option><option>已完成</option><option>已取消</option></select><select id="fDate" aria-label="配送日"><option value="">全部配送日</option></select></div><button type="button" class="ghost" id="copyPick" style="width:auto;padding:0 16px">複製備貨總表</button></div>
+ <div class="tools"><div class="r"><select id="fStat" aria-label="訂單狀態"><option value="">全部狀態</option><option>新訂單</option><option>備貨中</option><option>配送中</option><option>已完成</option><option>已取消</option></select><select id="fDate" aria-label="配送日"><option value="">全部配送日</option></select></div><button type="button" class="ghost" id="copyPick" style="width:auto;padding:0 16px">複製備貨總表</button><button type="button" class="ghost" id="copyNew" style="width:auto;padding:0 16px">複製新訂單到報價系統</button></div>
  <div id="orders"><p class="empty">讀取訂單中…</p></div>
  </div>
 </div></section>
@@ -1138,7 +1138,7 @@ var _a, _b, _c, _d;
     return (i.fixed && !isRange(i) ? '<span class="fixp">固定價</span>' : i.ref || isRange(i) ? '<span class="refp">參考價</span>' : "") + `${pTxt(i)}/${u}` + (e ? `<br>${w}${e.ap ? "預估 約" : "小計"} <b>${nt(e.v)}</b>` : "<br>單位不同，送達時報價");
   }, sumHTML2 = function(t) {
     const ex = !t.ap && !t.nx, P2 = ex ? "" : "預估";
-    return refWarn(t) + `<div class="sum"><span>品項</span><span>${t.n} 項</span><span>${P2}小計</span><span>${t.esub ? (ex ? "" : "約 ") + nt(t.esub) : "—"}</span><span>${P2}運費（${pct(t.rate)}）</span><span>${t.esub ? (ex ? "" : "約 ") + nt(t.efee) : "—"}</span><span class="t">${ex ? "合計" : "預估總額"}</span><span class="t">${t.esub ? (ex ? "" : "約 ") + nt(t.etotal) : "送達時給明細"}</span></div>` + (t.nx ? `<p class="hint">另有 ${t.nx} 項是時價，送達時報價，未列入預估。</p>` : "") + (ex ? "" : `<p class="refnote">🥬 每天清晨到批發市場現場採購，價格天天不同，網站上的價格是依近期行情估算的<b>「預估價」</b>。實際金額依當天採購價格，送達時附上明細。</p>`);
+    return refWarn(t) + `<div class="sum"><span>品項</span><span>${t.n} 項</span><span>${P2}小計</span><span>${t.esub ? (ex ? "" : "約 ") + nt(t.esub) : "—"}</span>${t.rate ? `<span>${P2}運費（${pct(t.rate)}）</span><span>${t.esub ? (ex ? "" : "約 ") + nt(t.efee) : "—"}</span>` : ""}<span class="t">${ex ? "合計" : "預估總額"}</span><span class="t">${t.esub ? (ex ? "" : "約 ") + nt(t.etotal) : "送達時給明細"}</span></div>` + (t.nx ? `<p class="hint">另有 ${t.nx} 項是時價，送達時報價，未列入預估。</p>` : "") + (ex ? "" : `<p class="refnote">🥬 每天清晨到批發市場現場採購，價格天天不同，網站上的價格是依近期行情估算的<b>「預估價」</b>。實際金額依當天採購價格，送達時附上明細。</p>`);
   }, formHTML2 = function(t) {
     const f2 = store.get("sg_me", {});
     return `${f2.name ? '<p class="memo">✅ 已自動帶入上次的收件資料，有變動可以直接修改。</p>' : ""}<form id="of" novalidate>
@@ -1169,11 +1169,11 @@ var _a, _b, _c, _d;
 —
 ${o.items.map((i) => `${i.name}　${i.q}${i.u || ""}　${i.est == null ? i.price == null ? "時價" : "" : (i.amt == null ? "約 " : "") + nt(i.est)}`).join("\n")}${((d2) => d2.length ? "\n料理：" + d2.join("、") : "")([...new Set(o.items.flatMap((i) => i.dish || []))])}
 —
-${o.esub == null ? `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
+${o.esub == null ? `小計 ${nt(o.sub)}${o.fee ? `　運費（${pct(o.rate)}）${nt(o.fee)}` : ""}
 合計 ${nt(o.total)}` : !o.ap && !o.nx ? `共 ${o.n} 項
-小計 ${nt(o.esub)}　運費（${pct(o.rate)}）${nt(o.efee)}
+小計 ${nt(o.esub)}${o.efee ? `　運費（${pct(o.rate)}）${nt(o.efee)}` : ""}
 合計 ${nt(o.etotal)}` : `共 ${o.n} 項
-預估小計 約 ${nt(o.esub)}　預估運費（${pct(o.rate)}）約 ${nt(o.efee)}
+預估小計 約 ${nt(o.esub)}${o.efee ? `　預估運費（${pct(o.rate)}）約 ${nt(o.efee)}` : ""}
 預估總額 約 ${nt(o.etotal)}${o.nx ? `
 另有 ${o.nx} 項時價未列入` : ""}
 ※ 預估金額僅供參考，實際以送達明細為準`}${o.note ? "\n備註：" + o.note : ""}`;
@@ -1225,7 +1225,7 @@ ${o.esub == null ? `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
     }
     return `<div class="ok done">${top}
  <div class="dno"><div><small>訂單編號</small><h3>${esc(o.no)}</h3></div><button type="button" class="ghost" id="copyNo">複製編號</button></div>
- <div class="dtot"><span>${ex ? "合計（貨到付現）" : "預估總額（貨到付現）"}</span><b>${o.esub ? (ex ? "" : "約 ") + nt(o.etotal) : "送達時給明細"}</b>${o.nx ? `<small>另有 ${o.nx} 項時價未列入</small>` : ""}</div>
+ <div class="dtot"><span>${ex ? "合計（貨到付款）" : "預估總額（貨到付款）"}</span><b>${o.esub ? (ex ? "" : "約 ") + nt(o.etotal) : "送達時給明細"}</b>${o.nx ? `<small>另有 ${o.nx} 項時價未列入</small>` : ""}</div>
  <pre class="ord">${esc(show)}</pre>${help}
  <p class="hint">${window.SG_M && window.SG_FB.M.user() ? "要改單或取消，請到「會員 › 我的訂單」。" : ""}有問題請打電話 ${esc(SHOP.phone)}，或在 LINE 找客服${SHOP.line ? " " + esc(SHOP.line) : ""}。</p>
  <div class="btns two2"><button type="button" class="ghost" id="newO">🏠 回首頁</button><button type="button" class="ghost" data-hist="1">🔁 再買一次</button></div>
@@ -1322,7 +1322,7 @@ ${o.esub == null ? `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
     $("#orders").innerHTML = list.length ? list.map((o) => `<div class="ord-card"><header><span>${esc(o.no)}・${esc(o.name)}・${esc(o.phone)}</span><select data-st="${esc(o._u)}" data-i="${o._i}" aria-label="狀態">${["新訂單", "備貨中", "配送中", "已完成", "已取消"].map((s) => `<option${s === o.status ? " selected" : ""}>${s}</option>`).join("")}</select></header>
  <div>伸港鄉${esc(o.vil)} ${esc(o.addr)}</div><div>${esc(o.dayText)} ${esc(o.slot)}・${esc(o.pay)}</div>
  <div class="s" style="color:var(--mute)">${(o.items || []).map((i) => `${i.code ? esc(i.code) + " " : ""}${esc(i.name)} ${esc(i.q)}${esc(i.u || "")}`).join("、")}</div>
- <div><b style="color:var(--acc)">${o.tbd || o.ref && !o.sub ? "待送達報價" : nt(+o.total || 0) + (o.ref ? "（不含參考價）" : "")}</b>${o.note ? `　備註：${esc(o.note)}` : ""}</div>${window.SG_M ? window.SG_M.adminRow(o) : ""}</div>`).join("") : `<p class="empty">${db ? "目前沒有符合條件的訂單。鄉民下單後會出現在這裡。" : "請先在本頁上方登入管理員帳號。"}</p>`;
+ <div><b style="color:var(--acc)">${o.tbd || o.ref && !o.sub ? "待送達報價" : nt(+o.total || 0) + (o.ref ? "（不含參考價）" : "")}</b>${o.note ? `　備註：${esc(o.note)}` : ""}</div>${window.SG_M ? window.SG_M.adminRow(o) : ""}<button type="button" class="ghost" data-cpo="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px;margin-top:8px">複製到報價系統</button></div>`).join("") : `<p class="empty">${db ? "目前沒有符合條件的訂單。鄉民下單後會出現在這裡。" : "請先在本頁上方登入管理員帳號。"}</p>`;
   }, unitLabel2 = function(us) {
     return us.length ? us.join("、") : "全部單位";
   }, unitPick2 = function(p) {
@@ -1867,8 +1867,8 @@ ${o.esub == null ? `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
     line: "@626ytmyx",
     // LINE 官方帳號 ID，例如 '@shengangveg'
     // 運費 = 商品總價 × 費率；from 為「滿多少元」起適用
-    feeTiers: [{ from: 0, rate: 0.1 }],
-    // 一律收總價 10% 運費（ALLEN 2026-12-20）
+    feeTiers: [{ from: 0, rate: 0 }],
+    // 不另收運費，已算在商品價格裡（ALLEN 2026-12-23）
     open: "14:00",
     // 每日開放下單時間
     cutoff: "20:00",
@@ -2535,6 +2535,15 @@ ${o.esub == null ? `小計 ${nt(o.sub)}　運費（${pct(o.rate)}）${nt(o.fee)}
       $("#uNew").value = "";
       saveUnits();
     } else if (t.dataset.del) delP(t.dataset.del, t);
+    else if (t.id === "copyNew" || t.dataset && t.dataset.cpo) {
+      const fd = $("#fDate").value, l = t.id === "copyNew" ? orders.filter((o) => o.status === "新訂單" && (!fd || o.day === fd)) : orders.filter((o) => o._u + "|" + o._i === t.dataset.cpo), was = t.textContent;
+      const done = (m) => {
+        t.textContent = m;
+        setTimeout(() => t.textContent = was, 2500);
+      };
+      if (!l.length) done("沒有新訂單");
+      else navigator.clipboard.writeText(l.map((o) => orderText2(o)).join("\n\n")).then(() => done(`已複製 ${l.length} 張`), () => done("無法複製"));
+    }
     else if (t.id === "copyPick") {
       navigator.clipboard.writeText(pickList2()).then(() => t.textContent = "已複製", () => t.textContent = "無法複製");
     }
@@ -4086,7 +4095,7 @@ var __async = (__this, __arguments, generator) => {
     },
     fill: () => ["補填會員資料", `<form data-mf="fill" novalidate><p class="mbox">第一次登入，請填收件資料。只要填這一次。</p>${M.phone() ? "" : phField(store.get("sg_me", {}).phone)}${pfFields(__spreadValues({ name: lname }, store.get("sg_me", {})))}<p class="err" id="mErr" role="alert"></p><div class="btns"><button class="go">儲存</button><button type="button" class="ghost" data-m="logout">登出</button></div></form>`],
     forgot: () => ["忘記密碼", `<p class="mbox">請用 LINE 或電話聯絡店家，我們確認身分後會幫你重設帳號。</p>${contact()}${back("login")}`],
-    terms: () => ["會員條款與隱私權政策", `<h3>我們收集的資料</h3><p>手機號碼、姓名、村別、地址，以及你的訂單內容。密碼由 Google Firebase 加密保存，店家看不到。</p><h3>用途</h3><p>只用來處理訂單、配送、聯絡你，以及讓你查詢自己的訂單。不會賣給或提供給無關的人。資料存放在 Google Firebase 雲端服務。</p><h3>你的權利</h3><p>你可以隨時在會員中心查看、修改資料，或刪除帳號。刪除後，已結束的訂單會拿掉姓名、電話、地址和備註，只留下品項與金額紀錄。</p><h3>會員條款</h3><p>請填寫正確的手機與地址，並保管好密碼。網站價格是預估價，實際金額以送達明細為準，貨到付現。訂單最晚可在送達日前一天 20:00 前修改或取消。</p>${back(M.user() ? "home" : "reg")}`],
+    terms: () => ["會員條款與隱私權政策", `<h3>我們收集的資料</h3><p>手機號碼、姓名、村別、地址，以及你的訂單內容。密碼由 Google Firebase 加密保存，店家看不到。</p><h3>用途</h3><p>只用來處理訂單、配送、聯絡你，以及讓你查詢自己的訂單。不會賣給或提供給無關的人。資料存放在 Google Firebase 雲端服務。</p><h3>你的權利</h3><p>你可以隨時在會員中心查看、修改資料，或刪除帳號。刪除後，已結束的訂單會拿掉姓名、電話、地址和備註，只留下品項與金額紀錄。</p><h3>會員條款</h3><p>請填寫正確的手機與地址，並保管好密碼。網站價格是預估價，實際金額以送達明細為準，貨到付款。訂單最晚可在送達日前一天 20:00 前修改或取消。</p>${back(M.user() ? "home" : "reg")}`],
     load: () => ["會員中心", '<p class="empty">讀取中…</p>'],
     home: () => ["會員中心", `<p class="mhi">${esc(me.name)}，你好</p><p class="hint">${esc(maskPhone(me.phone))}</p>
  <div class="mmenu"><button type="button" data-m="orders">📦 我的訂單<span>›</span></button><button type="button" data-hist="1">⭐ 常買清單・再買一次<span>›</span></button><button type="button" data-m="addrs">🏠 地址簿（${me.addrs.length}）<span>›</span></button><button type="button" data-m="name">✏️ 修改姓名${M.isLine() ? "、手機" : ""}<span>›</span></button>${M.isLine() ? "" : '<button type="button" data-m="pw">🔑 修改密碼<span>›</span></button>'}${API && !M.isLine() && li && !li.line ? '<button type="button" data-m="bind">💚 綁定 LINE<span>›</span></button>' : ""}</div><p class="err" id="mErr" role="alert"></p>${li && li.line ? `<p class="mbox g">💚 已連結 LINE${li.name ? "：" + esc(li.name) : ""}</p>` : ""}
@@ -4110,7 +4119,7 @@ var __async = (__this, __arguments, generator) => {
  ${o.status === "已取消" ? `<p class="mbox">已取消${o.cancelReason ? "：" + esc(o.cancelReason) : ""}</p>` : `<ol class="mprog">${["已收到", "備貨中", "配送中", "已送達"].map((n, i) => `<li class="${i <= k ? "on" : ""}">${n}</li>`).join("")}</ol>`}
  <div class="mcard"><b>${esc(o.dayText)} ${esc(o.slot)}</b><br>${esc(o.name)}　${esc(maskPhone(o.phone))}<br>伸港鄉${esc(o.vil)} ${esc(maskAddr(o.addr))}${o.note ? "<br>備註：" + esc(o.note) : ""}</div>
  <div class="mcard">${o.items.map((i) => `<div class="mrow"><span>${esc(i.name)}　${G.fmtQ(i.q)}${esc(i.u || "")}</span><span>${i.est == null ? "時價" : (ex ? "" : "約 ") + nt(i.est)}</span></div>`).join("")}</div>
- <div class="mcard"><div class="mrow"><span>${ex ? "" : "預估"}小計</span><span>${nt(o.esub)}</span></div><div class="mrow"><span>${ex ? "" : "預估"}運費（10%）</span><span>${nt(o.efee)}</span></div><div class="mrow"><b>${ex ? "總額" : "預估總額"}</b><b>${nt(o.etotal)}</b></div>${o.nx ? `<p class="hint">另有 ${o.nx} 項時價，未列入預估。</p>` : ""}${act ? `<div class="mrow"><b>實際應付現金</b><b>${nt(o.actTotal)}</b></div>${o.paid ? '<p class="hint">✅ 已收款</p>' : ""}` : ""}</div>
+ <div class="mcard"><div class="mrow"><span>${ex ? "" : "預估"}小計</span><span>${nt(o.esub)}</span></div>${o.efee ? `<div class="mrow"><span>${ex ? "" : "預估"}運費（${Math.round((o.rate || 0.1) * 100)}%）</span><span>${nt(o.efee)}</span></div>` : ""}<div class="mrow"><b>${ex ? "總額" : "預估總額"}</b><b>${nt(o.etotal)}</b></div>${o.nx ? `<p class="hint">另有 ${o.nx} 項時價，未列入預估。</p>` : ""}${act ? `<div class="mrow"><b>實際應付金額</b><b>${nt(o.actTotal)}</b></div>${o.paid ? '<p class="hint">✅ 已收款</p>' : ""}` : ""}</div>
  ${ok ? `<p class="hint">${cutTxt(o.day)} 前可以修改或取消。</p><div class="btns"><button type="button" class="go" data-m="edit">✏️ 修改訂單</button><button type="button" class="ghost" data-m="cancel">取消訂單</button></div>` : ACTIVE.includes(o.status) ? `<p class="mbox">已超過可修改時間，如需協助請聯絡店家。</p>${contact()}` : ""}
  <div class="btns"><button type="button" class="ghost" data-m="again">🔁 再買一次</button>${back("orders", "‹ 回我的訂單")}</div>`];
     },
@@ -4123,7 +4132,7 @@ var __async = (__this, __arguments, generator) => {
       const o = ed.o, t = calc(o), days = dayOpts(o.day);
       return ["修改訂單", `<form data-mf="edit" novalidate><h3 style="margin-top:0">品項</h3>${o.items.map((i, k) => `<div class="mei"><b>${esc(i.name)}</b><div class="r"><span><button type="button" class="qs" data-m="eq" data-a1="${k}" data-a2="-1" aria-label="${esc(i.name)}減少">−</button><span class="q">${G.fmtQ(i.q)}${esc(i.u)}</span><button type="button" class="qs" data-m="eq" data-a1="${k}" data-a2="1" aria-label="${esc(i.name)}增加">＋</button></span><span>${i.est == null ? "時價" : "約 " + nt(i.est)}</span><button type="button" class="rm" data-m="erm" data-a1="${k}">刪除</button></div></div>`).join("") || '<p class="mbox">品項都刪掉了，等於取消訂單。</p>'}
  <label style="margin-top:14px">加買其他品項<select id="eAdd"><option value="">請選擇要加的菜</option>${G.prod().filter((p) => p.on && !o.items.some((i) => i.id === p.id)).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.price != null ? `（${esc(G.pTxt(p))}/${esc(G.priceU(p))}）` : ""}</option>`).join("")}</select></label>
- <p style="font-size:19px"><b>預估總額 約 ${nt(t.etotal)}</b><br><small>（含運費 ${nt(t.efee)}）</small></p>
+ <p style="font-size:19px"><b>預估總額 約 ${nt(t.etotal)}</b>${t.efee ? `<br><small>（含運費 ${nt(t.efee)}）</small>` : ""}</p>
  <h3>送達</h3><label>日期<select id="eDay">${days.map((d) => `<option value="${d.v}"${d.v === o.day ? " selected" : ""}>${esc(d.t)}</option>`).join("")}</select></label><label>時段<select id="eSlot">${(SHOP.slots.includes(o.slot) ? SHOP.slots : [o.slot].concat(SHOP.slots)).map((s) => `<option${s === o.slot ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
  <h3>收件資料</h3>${me.addrs.length ? `<label>從地址簿選<select id="eBook"><option value="">不更換</option>${bookOpts()}</select></label>` : ""}<label>收件人<input id="eNm" maxlength="40" value="${esc(o.name)}"></label><label>電話<input id="ePh" type="tel" inputmode="tel" value="${esc(o.phone)}"></label><label>村別<select id="eVl">${vilOpt(o.vil)}</select></label><label>地址<input id="eAd" maxlength="120" value="${esc(o.addr)}"></label><label>備註<textarea id="eNt" rows="2" maxlength="500">${esc(o.note)}</textarea></label>
  <p class="err" id="mErr" role="alert"></p><div class="btns"><button class="go">下一步：確認變更</button>${back("order1", "放棄修改，返回")}</div></form>`];
@@ -4575,7 +4584,7 @@ var __async = (__this, __arguments, generator) => {
       return `<div class="mbox g">登入會員，之後可以自己查訂單、修改或取消。<button type="button" class="ghost" style="margin-top:8px;background:#fff" data-m="flogin">登入／註冊會員</button></div>`;
     },
     adminRow(o) {
-      return `<div class="madm" data-i="${o._i}">${o._m ? '<span class="mtag">會員</span>' : ""}${o.edited ? `<span class="mtag w">客人已修改</span>` : ""}${o.status === "已取消" && o.cancelReason ? `<span class="mtag w">客人取消：${esc(o.cancelReason)}</span>` : ""}<label>實際菜錢<input type="number" min="0" inputmode="numeric" data-act="${esc(o._u)}" value="${o.actSub == null ? "" : +o.actSub}"></label><span>${o.actTotal == null ? "" : `含運費應收 <b>${nt(+o.actTotal)}</b>`}</span><label><input type="checkbox" data-paid="${esc(o._u)}"${o.paid ? " checked" : ""}>已收款</label><span class="mm hint"></span></div>`;
+      return `<div class="madm" data-i="${o._i}">${o._m ? '<span class="mtag">會員</span>' : ""}${o.edited ? `<span class="mtag w">客人已修改</span>` : ""}${o.status === "已取消" && o.cancelReason ? `<span class="mtag w">客人取消：${esc(o.cancelReason)}</span>` : ""}<label>實際菜錢<input type="number" min="0" inputmode="numeric" data-act="${esc(o._u)}" value="${o.actSub == null ? "" : +o.actSub}"></label><span>${o.actTotal == null ? "" : `應收 <b>${nt(+o.actTotal)}</b>`}</span><label><input type="checkbox" data-paid="${esc(o._u)}"${o.paid ? " checked" : ""}>已收款</label><span class="mm hint"></span></div>`;
     }
   };
   acts.flogin = () => {
@@ -5839,8 +5848,8 @@ body.vopen{overflow:hidden}
 你是要「${o[0].n}」嗎？`, say: `${a.w}我不確定，你是要${o[0].n}嗎？` } : { show: `「${a.w}」我不確定，
 你是要哪一個？`, say: `${a.w}我不確定，是${o.map((x) => x.n).join("、")}，你要哪一個？` } : { show: `「${a.w}」要哪一種？`, say: `${a.w}有${o.map((x) => x.n.replace(/\s+/g, "")).join("、")}，你要哪一種？` };
     },
-    REVIEW: () => ({ show: `共 ${items().length} 項，預估總額含運費${moneyT()}。
-要幫你結帳嗎？`, say: `清單是${listSay()}。預估總額含運費${money()}，實際金額送達時給明細。要幫你結帳嗎？` }),
+    REVIEW: () => ({ show: `共 ${items().length} 項，預估總額${moneyT()}。
+要幫你結帳嗎？`, say: `清單是${listSay()}。預估總額${money()}，實際金額送達時給明細。要幫你結帳嗎？` }),
     NAME: () => ({ show: "請問你的姓名？" }),
     PHONE: () => ({ show: "請問你的手機號碼？\n慢慢唸就可以。" }),
     PHONE_OK: () => ({ show: `你的手機是
@@ -5859,7 +5868,7 @@ ${phFmt(f.phone)}，對嗎？`, say: `你的手機是${phSay(f.phone)}，對嗎�
     TIME: () => ({ show: `${G.dayLabel(f.day)}送達。
 請問幾點？下午兩點到八點都可以。`, say: `${daySay(f.day)}送達。請問幾點送達？下午兩點到八點都可以。` }),
     NOTE: () => ({ show: "有什麼要備註的嗎？\n沒有就說「沒有」。" }),
-    SUMMARY: () => ({ show: "確認送出訂單嗎？\n說「確認」才會送出", say: `我唸一次確認。${listSay()}。${daySay(f.day)}${slotSay(f.slot)}，送到${f.vil}${f.addr}，收件人${f.name}。${f.note ? "備註，" + f.note + "。" : ""}貨到付現，預估${money()}，實際金額送達時給明細。確認送出訂單嗎？` }),
+    SUMMARY: () => ({ show: "確認送出訂單嗎？\n說「確認」才會送出", say: `我唸一次確認。${listSay()}。${daySay(f.day)}${slotSay(f.slot)}，送到${f.vil}${f.addr}，收件人${f.name}。${f.note ? "備註，" + f.note + "。" : ""}貨到付款，預估${money()}，實際金額送達時給明細。確認送出訂單嗎？` }),
     CANCEL_OK: () => ({ show: "確定要取消這次訂購嗎？" }),
     SENDING: () => ({ show: "訂單送出中，請稍等…", say: "訂單送出中，請稍等。" }),
     FAIL: () => ({ show: "訂單沒有送成功。\n請再說一次「確認」，或打電話給我們。", say: "訂單沒有送成功，請再說一次確認，或打電話給我們。" })
@@ -6623,7 +6632,7 @@ ${phFmt(f.phone)}，對嗎？`, say: `你的手機是${phSay(f.phone)}，對嗎�
     $("#voH").innerHTML = `<button type="button" data-v="mute" aria-pressed="${mute}">${mute ? "🔇 靜音中" : "🔊 有聲音"}</button><button type="button" data-v="again"${lock ? " disabled" : ""}>🔁 重播</button><button type="button" data-v="back"${lock || !hist.length ? " disabled" : ""}>↩ 上一步</button><button type="button" class="vx" data-v="x"${st === "SENDING" ? " disabled" : ""}>✕ 結束</button>`;
     b.innerHTML = `${msg ? `<p class="vmsg" role="alert" style="white-space:pre-line">${esc(msg)}</p>` : ""}<p class="vq1${q.show.length > 45 ? " sm" : ""}" id="voQ">${esc(q.show)}</p>
  ${phase === "rec" ? `<p class="vtx"><small id="voM">${micTxt()}</small><span id="voL" aria-live="polite">${esc(live || "…")}</span></p>` : said ? `<p class="vtx"><small>你說</small>${esc(said)}</p>` : ""}
- ${st === "SUMMARY" ? `<div class="vsm"><b>送達</b> ${esc(G.dayLabel(f.day))} ${esc(f.slot)}<br><b>地址</b> ${esc(f.vil)}${esc(f.addr)}<br><b>收件人</b> ${esc(f.name)}　${esc(phFmt(f.phone))}${f.note ? `<br><b>備註</b> ${esc(f.note)}` : ""}<br><b>貨到付現</b> 預估${esc(moneyT())}</div>` : ""}
+ ${st === "SUMMARY" ? `<div class="vsm"><b>送達</b> ${esc(G.dayLabel(f.day))} ${esc(f.slot)}<br><b>地址</b> ${esc(f.vil)}${esc(f.addr)}<br><b>收件人</b> ${esc(f.name)}　${esc(phFmt(f.phone))}${f.note ? `<br><b>備註</b> ${esc(f.note)}` : ""}<br><b>貨到付款</b> 預估${esc(moneyT())}</div>` : ""}
  ${ch ? `<div class="vch${st === "VILLAGE" ? " c3" : ""}">${ch}</div>` : ""}
  ${it.length && !lock ? `<details class="vls"${op ? " open" : ""}><summary><span>🧺 購物清單 ${it.length} 項</span><span>${t.esub ? "菜錢約 " + nt(t.esub) : "時價"}</span></summary>${it.map(rowHTML).join("")}</details>` : ""}
  ${diag && phase === "idle" ? `<p class="vpv">診斷代碼（可截圖給店家）：${esc(diag)}・${V.IOS ? "iPhone" : "其他"}・${esc((/(CriOS|FxiOS|EdgiOS|SamsungBrowser|Chrome|Version)\/[\d]+/.exec(navigator.userAgent) || [""])[0])}・${esc(window.SG_BUILD || "")}</p>` : ""}
