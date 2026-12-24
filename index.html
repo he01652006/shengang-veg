@@ -250,6 +250,8 @@ button:active,.rbtn:active,.rhome:active,.rback:active,.rc:active,.p:active{-web
 .ord-card{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;background:var(--card)}
 .ord-card header{position:static;background:none;backdrop-filter:none;border:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-weight:700}
 .ord-card select{width:auto}
+#oe,#qv{border:0;border-radius:22px;padding:18px;width:min(900px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}#oe::backdrop,#qv::backdrop{background:rgba(10,20,15,.55)}.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dh h3{margin:0;font-size:20px}.oel{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}.oel .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}.oel .top button{border:0;background:none;font-size:24px;color:var(--acc)}.oeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin-top:8px;align-items:end}.oeg label{font-size:14px}.oeg .f2{display:flex;align-items:center;gap:4px}#oe input,#oe select{height:46px;padding:0 10px;min-width:0}.oeg .gf{height:46px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:14px;font-weight:700}.oeg .gf[aria-pressed=true]{background:var(--ink);color:var(--bg)}.oel .am{font-weight:900;text-align:right;margin:8px 0 0}.oet{font-size:18px;font-weight:700;margin:12px 0}#odU{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 10px 8px 20px;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px)}#odU[hidden]{display:none}#odU button{border:0;border-radius:999px;height:40px;padding:0 16px;font-weight:700;background:var(--bg);color:var(--ink);white-space:nowrap}.oet small{display:block;color:var(--mute);font-weight:400}#oe .ghost,#qv .ghost{width:auto;padding:0 18px}#oe [hidden],#qv [hidden]{display:none!important}#qv img{display:block;width:100%;border:1px solid var(--line);margin-top:12px;background:#fff}#qv p{margin:8px 0}
+@media(max-width:560px){.oeg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #tabK{max-width:760px}#kf[hidden],#kf [hidden],#kDone[hidden]{display:none}.atabs{flex-wrap:wrap}.atabs button{white-space:nowrap}#kf label{display:block;font-weight:700;font-size:15px}#kf input,#kf select,#kf textarea{width:100%;margin-top:4px;font-size:17px;font-weight:400}#kf .ghost{width:auto;padding:0 18px;justify-self:start}#kf .hint,#kf .kr,#kf .err{margin:0}.kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}.kl{display:grid;grid-template-columns:minmax(0,1fr) 84px 88px 44px;gap:8px;align-items:end;margin-bottom:8px}.kl button{height:48px;border:0;background:none;font-size:24px;color:var(--acc)}#kf .kl input,#kf .kl select{height:48px;margin:0;padding:0 10px}.kr{margin:12px 0;color:var(--mute)}.kr button{border:0;background:none;color:var(--ink);text-decoration:underline;min-height:44px;font-weight:700}#kDone .ghost{width:auto;padding:0 18px}.kbt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.obt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media(max-width:560px){.kg{grid-template-columns:minmax(0,1fr)}.kl{grid-template-columns:minmax(0,1fr) 68px 76px 40px;gap:6px}}
 .atabs{display:flex;gap:8px;margin-bottom:16px}.atabs button{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.atabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -411,6 +413,7 @@ new MutationObserver(() => {
 <section id="rcp"></section>
 <div id="rToast" hidden></div>
 <div id="pioBox" hidden></div>
+<dialog id="oe"></dialog><dialog id="qv"></dialog><div id="odU" role="status" hidden></div>
 <div id="rcBox" hidden role="dialog" aria-modal="true" aria-labelledby="rcMsg"><div class="pwcard"><h3>已經加入過了</h3><p id="rcMsg" style="font-size:18px;line-height:1.6;margin:10px 0 16px"></p><div class="btns"><button type="button" class="go" id="rcOk">確認，再加入一次（數量累加）</button><button type="button" class="ghost" id="rcNo">取消</button></div></div></div>
 
 <footer><div class="wrap">
@@ -813,6 +816,51 @@ var __async = (__this, __arguments, generator) => {
         yield ready();
         if (!admin()) throw new Error("請先在本頁上方登入管理員帳號。");
         return (yield S.addDoc(S.collection(fs, "orders"), { list: [clean(o)], at: Date.now() })).id;
+      });
+    },
+    // 店家刪除訂單，回傳復原用的函式
+    adminDel(id, i, no) {
+      return __async(this, null, function* () {
+        yield ready();
+        if (!admin()) throw new Error("請先在本頁上方登入管理員帳號。");
+        const ref = S.doc(fs, "orders", id);
+        let old = null;
+        yield S.runTransaction(fs, (tx) => __async(null, null, function* () {
+          const s = yield tx.get(ref);
+          if (!s.exists()) throw new Error("這張訂單已經不在了。");
+          old = s.data();
+          const list = (old.list || []).slice();
+          if (!list[i] || list[i].no !== no) throw new Error("訂單剛剛有變動，請再按一次刪除。");
+          list.splice(i, 1);
+          if (list.length) tx.update(ref, { list });
+          else tx.delete(ref);
+        }));
+        // 一份文件只有一張單時整份放回；有多張時只把這張插回去
+        return () => S.runTransaction(fs, (tx) => __async(null, null, function* () {
+          const s = yield tx.get(ref);
+          if (!s.exists()) {
+            tx.set(ref, old);
+            return;
+          }
+          const list = (s.data().list || []).slice();
+          if (list.some((o) => o.no === no)) return;
+          list.splice(i, 0, old.list[i]);
+          tx.update(ref, { list });
+        }));
+      });
+    },
+    // 店家編輯訂單、報價：交易內重讀，客人同時改過就不覆蓋
+    adminEdit(id, i, patch, was, action) {
+      return __async(this, null, function* () {
+        yield ready();
+        if (!admin()) throw new Error("請先在本頁上方登入管理員帳號。");
+        yield S.runTransaction(fs, (tx) => __async(null, null, function* () {
+          const ref = S.doc(fs, "orders", id), s = yield tx.get(ref), list = (s.data().list || []).slice(), o = list[i];
+          if (!o || (o.edited || 0) !== was.edited || o.status === "已取消" && was.status !== "已取消") throw new Error("客人剛剛改過這張訂單，請關掉後重新打開。");
+          list[i] = __spreadValues(__spreadValues({}, o), clean(patch));
+          tx.update(ref, { list });
+          tx.set(newEv(id), { actor: "owner", action, detail: clean({ no: o.no, n: patch.n, actTotal: patch.actTotal }), uid: user.uid, at: S.serverTimestamp() });
+        }));
       });
     },
     // 店家填實際金額、收款：交易內重讀，不會蓋掉會員剛改的內容
@@ -1348,11 +1396,11 @@ ${o.esub == null ? `小計 ${nt(o.sub)}${o.fee ? `　運費（${pct(o.rate)}）$
     $("#fDate").innerHTML = '<option value="">全部配送日</option>' + days.map((d2) => `<option${d2 === cur ? " selected" : ""} value="${esc(d2)}">${esc(d2)}</option>`).join("");
     const list = orders.filter((o) => (!fs || o.status === fs) && (!fd || o.day === fd));
     const act = list.filter((o) => o.status !== "已取消");
-    $("#kpis").innerHTML = `<div>訂單數<b>${act.length}</b></div><div>營業額<b>${nt(act.reduce((s, o) => s + (+o.total || 0), 0))}</b></div><div>待處理<b>${act.filter((o) => o.status === "新訂單").length}</b></div>`;
+    $("#kpis").innerHTML = `<div>訂單數<b>${act.length}</b></div><div>營業額<b>${nt(act.reduce((s, o) => s + (+(o.actTotal != null ? o.actTotal : o.total) || 0), 0))}</b></div><div>待處理<b>${act.filter((o) => o.status === "新訂單").length}</b></div>`;
     $("#orders").innerHTML = list.length ? list.map((o) => `<div class="ord-card"><header><span>${esc(o.no)}・${esc(o.name)}・${esc(o.phone)}</span><select data-st="${esc(o._u)}" data-i="${o._i}" aria-label="狀態">${["新訂單", "備貨中", "配送中", "已完成", "已取消"].map((s) => `<option${s === o.status ? " selected" : ""}>${s}</option>`).join("")}</select></header>
  <div>伸港鄉${esc(o.vil)} ${esc(o.addr)}</div><div>${esc(o.dayText)} ${esc(o.slot)}・${esc(o.pay)}</div>
  <div class="s" style="color:var(--mute)">${(o.items || []).map((i) => `${i.code ? esc(i.code) + " " : ""}${esc(i.name)} ${esc(i.q)}${esc(i.u || "")}`).join("、")}</div>
- <div><b style="color:var(--acc)">${o.tbd || o.ref && !o.sub ? "待送達報價" : nt(+o.total || 0) + (o.ref ? "（不含參考價）" : "")}</b>${o.note ? `　備註：${esc(o.note)}` : ""}</div>${window.SG_M ? window.SG_M.adminRow(o) : ""}<div class="obt"><button type="button" class="ghost" data-cpo="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製到報價系統</button><button type="button" class="ghost" data-cpc="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製給客戶</button><button type="button" class="ghost" data-cpb="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製給老闆</button></div></div>`).join("") : `<p class="empty">${db ? "目前沒有符合條件的訂單。鄉民下單後會出現在這裡。" : "請先在本頁上方登入管理員帳號。"}</p>`;
+ <div><b style="color:var(--acc)">${o.actTotal != null ? "應收 " + nt(+o.actTotal) : o.tbd || o.ref && !o.sub ? "待送達報價" : nt(+o.total || 0) + (o.ref ? "（不含參考價）" : "")}</b>${o.note ? `　備註：${esc(o.note)}` : ""}</div>${window.SG_M ? window.SG_M.adminRow(o) : ""}<div class="obt"><button type="button" class="ghost" data-oe="${esc(o._u)}|${o._i}" style="width:auto;padding:0 18px;height:38px;background:var(--lime);color:#10201a;border:0">編輯／報價</button><button type="button" class="ghost" data-cpo="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製到報價系統</button><button type="button" class="ghost" data-cpc="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製給客戶</button><button type="button" class="ghost" data-cpb="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px">複製給老闆</button><button type="button" class="ghost" data-od="${esc(o._u)}|${o._i}" style="width:auto;padding:0 14px;height:38px;color:var(--acc)">刪除</button></div></div>`).join("") : `<p class="empty">${db ? "目前沒有符合條件的訂單。鄉民下單後會出現在這裡。" : "請先在本頁上方登入管理員帳號。"}</p>`;
   }, unitLabel2 = function(us) {
     return us.length ? us.join("、") : "全部單位";
   }, unitPick2 = function(p) {
@@ -2843,6 +2891,391 @@ ${o.esub == null ? `小計 ${nt(o.sub)}${o.fee ? `　運費（${pct(o.rate)}）$
       if (!begun) fresh();
       begun = true;
       lists();
+    });
+  }
+  /* ---- 報價單版面（跟報價系統同一份程式） ---- */
+  const SGQ = (() => {
+    const wm = { mode: 'head', op: 100, cut: null }, company = { name: '伸港鄉鮮蔬訂購' };
+const md=d=>{const [y,m,x]=String(d||'').split('-');return x?`${+m}/${+x}`:''},roc=d=>{const [y,m,x]=String(d||'').split('-');return x?`${y-1911} 年 ${+m} 月 ${+x} 日`:''};
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/臺/g,'台');
+const kind=u=>/^(斤|台斤|臺斤)$/.test(u)?'pj':/^(kg|公斤)$/i.test(u)?'pk':'pu';
+const qty=l=>l.q==null&&!l.l?null:(l.q||0)+(l.unit==='斤'?(l.l||0)/16:0);
+const amt=l=>{const q=qty(l);return q==null||l.p==null?null:Math.round(q*l.p+1e-7)};
+const perJin=l=>{const k=kind(l.unit);return l.p===0||(l.p==null&&k!=='pu')?null:k==='pj'?l.p:k==='pk'?+(l.p*.6).toFixed(2):l.pj??null};
+const jl=w=>{if(!w)return[null,null];let j=Math.floor(w+1e-9),l=+((w-j)*16).toFixed(2);if(l>=16){j++;l=0}return[j||null,l||null]},wText=l=>{if(kind(l.unit)!=='pu'||!l.w)return'';const [j,n]=jl(l.w);return(j?fmt(j)+'斤':'')+(n?fmt(n)+'兩':'')};
+const qtyText=l=>l.q==null&&!l.l?'':l.unit==='斤'?[l.q?fmt(l.q)+'斤':'',l.l?fmt(l.l)+'兩':''].join('')||'0斤':fmt(l.q)+l.unit;
+const memo=l=>(l.p!==0&&!l.gift)||/贈送/.test(l.n||'')?l.n||'':['贈送',l.n].filter(Boolean).join('，');
+const hasAmt=q=>q.lines.some(l=>amt(l)!=null);
+const sum=q=>q.lines.reduce((s,l)=>s+(amt(l)||0),0);
+const pay=l=>l.gift&&amt(l)!=null?0:amt(l),disc=q=>q.lines.reduce((s,l)=>s+(l.gift?amt(l)||0:0),0),net=q=>sum(q)-disc(q);
+const feeOf=q=>q.fee==null?null:q.feeT==='元'?q.fee:Math.round(net(q)*q.fee/100+1e-7);
+const grand=q=>net(q)+(hasAmt(q)?feeOf(q)||0:0);
+const S=2.5,SW=794,SH=561,ROWS=12,FK='"DFKai-SB","BiauKai","標楷體","Kaiti TC","Noto Serif CJK TC","PingFang TC","Microsoft JhengHei",serif',FD='"MingLiU","Songti TC","Noto Serif CJK TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",serif';
+const face=(w,h,c)=>{if(Array.isArray(c)&&c.length===3&&c.every(n=>n>=0&&n<=1))return[c[0]*w,c[1]*h,c[2]*w];const s=Math.min(w,h);return[(w-s)/2,(h-s)/2,s]};
+const mask=n=>{let t=String(n||'').trim(),e='';const b=t.match(/^(.+?)(\s*[(（][^()（）]*[)）])$/);if(b){t=b[1];e=b[2]}
+ const h=t.match(/^(.+?)(先生|小姐|太太|女士|阿姨|阿嬤|阿公|阿伯|老師|老闆娘|老闆|媽媽|爸爸)$/);if(h){t=h[1];e=h[2]+e;if([...t].length<2)return t+e}
+ const c=[...t],k=c.length,x=/^[\x00-\x7f]+$/.test(t)?'*':'O';if(k<2)return t+e;if(k===2)return c[0]+x+e;const a=k>4?2:1;return c.slice(0,a).join('')+x.repeat(k-a-1)+c[k-1]+e};
+const LAST='貨款若有問題，請當日回覆＊請勿折尾數，謝謝＊',n2=v=>v==null?'':Number(v).toFixed(2);
+const feePr=q=>q.feeT==='元'||!q.fee?n2(q.fee)+'元':hasAmt(q)?`${n2(feeOf(q))}元（${fmt(q.fee)}%）`:`商品總價 ${fmt(q.fee)}%`;
+function paint(q){const G='#3a8f2f',INK='#1c1c1c',M=22,R=SW-M,n=q.lines.length,pages=Math.max(1,Math.ceil(n/ROWS)),priced=q.lines.some(l=>amt(l)!=null);
+ const m=document.createElement('canvas').getContext('2d'),wrap=(t,w,f)=>{m.font=f;const o=[];for(const p of String(t||'').split('\n')){let s='';for(const c of p){if(m.measureText(s+c).width>w&&s){o.push(s);s=c}else s+=c}o.push(s)}return o};
+ const nl=q.note?wrap(q.note,430,`15px ${FD}`):[],long=nl.length>1,tail=wrap(company.note||LAST,R-M-8,`15px ${FK}`),under=long?wrap('備註：'+q.note,R-M-8,`15px ${FD}`):[];
+ const extra=Math.max(0,under.length+tail.length-1)*20;
+ const cols=[['項次',36],['產品名稱',0],['數量',126],['單位',42],['單價',62],['單位重量',84],['1斤價',58],['總價',70],['備註',78]];cols[1][1]=R-M-cols.reduce((s,c)=>s+c[1],0);
+ const X=[M];for(const c of cols)X.push(X.at(-1)+c[1]);
+ return Array.from({length:pages},(_,pi)=>{const c=document.createElement('canvas');c.width=SW*S;c.height=(SH+extra)*S;const x=c.getContext('2d');x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,SW,SH+extra);x.textBaseline='middle';
+  const T=(t,a,b,o={})=>{t=String(t??'');if(!t)return;x.font=`${o.b?'700 ':''}${o.s||15}px ${o.k?FK:FD}`;x.fillStyle=o.k?G:INK;x.textAlign=o.al||'left';o.w?x.fillText(t,a,b,o.w):x.fillText(t,a,b)};
+  const K=(t,a,b,o)=>T(t,a,b,{k:1,...o}),spread=(t,a,w,b)=>{const s=[...t],p=w/s.length;s.forEach((ch,i)=>K(ch,a+p*(i+.5),b,{al:'center',s:16}))};
+  const top=wm.mode==='head'&&(wm.cut||wm.el);
+  if(top){const k=Math.min(80/top.naturalHeight,100/top.naturalWidth),w=top.naturalWidth*k,h=top.naturalHeight*k,cx=250;x.save();x.globalAlpha=(wm.op||100)/100;x.imageSmoothingQuality='high';x.drawImage(top,cx-w/2,83-h,w,h);x.restore();x.strokeStyle=G;x.lineWidth=1.2;x.beginPath();x.moveTo(cx-w/2,83);x.lineTo(cx+w/2,83);x.stroke()}
+  T(company.name,SW/2,24,{al:'center',s:24,w:top?192:480});
+  T([company.phone&&'電話 '+company.phone,company.tax&&'統編 '+company.tax,company.addr].filter(Boolean).join('　'),SW/2,45,{al:'center',s:13,w:top?192:480});
+  spread('報價單',SW/2-62,124,67);x.strokeStyle=G;x.lineWidth=1.2;x.beginPath();x.moveTo(SW/2-62,79);x.lineTo(SW/2+62,79);x.stroke();
+  K('統一編號：',SW/2-88,96);T(q.tax,SW/2-12,96);
+  [['客戶',mask(q.c)],['電話',q.phone],['貨送',q.addr],['備註',long?'見下方':q.note]].forEach(([k,v],i)=>{const y=52+i*21+(top&&i>1?3:0);K(k+'：',M+4,y);T(v,M+50,y,{w:top&&i<2?126:i<3?230:440})});
+  [['頁次',`${pi+1} / ${pages}`],['單據序號',q.no||'（未產生）'],['中華民國',roc(q.date)]].forEach(([k,v],i)=>{const y=52+i*21;K(k+'：',R-206,y);T(v,R-128,y,{w:128})});
+  const y0=132,hh=30,rh=25,yb=y0+hh+ROWS*rh,ye=yb+34;x.save();x.beginPath();x.roundRect?x.roundRect(M,y0,R-M,ye-y0,10):x.rect(M,y0,R-M,ye-y0);x.save();x.clip();x.fillStyle='#d3e9c0';for(let i=1;i<ROWS;i+=2)x.fillRect(M,y0+hh+i*rh,R-M,rh);x.restore();x.lineWidth=1.8;x.stroke();x.restore();
+  if(wm.el){const iw=wm.el.naturalWidth,ih=wm.el.naturalHeight;x.save();
+   if(wm.mode==='logo'){const D=74,cx=518,cy=74,[a,b,s]=face(iw,ih,wm.crop);x.beginPath();x.arc(cx,cy,D/2,0,7);x.save();x.clip();x.drawImage(wm.el,a,b,s,s,cx-D/2,cy-D/2,D,D);x.restore();x.lineWidth=1.5;x.strokeStyle=G;x.stroke()}
+   else if(wm.mode==='bg'){const h=SH-16,k=Math.min((R-M)/iw,h/ih);x.globalAlpha=(wm.op||10)/100;x.globalCompositeOperation='multiply';x.drawImage(wm.el,SW/2-iw*k/2,(SH-ih*k)/2,iw*k,ih*k)}x.restore()}
+  x.strokeStyle=G;x.lineWidth=1;x.beginPath();x.moveTo(M,y0+hh);x.lineTo(R,y0+hh);x.moveTo(M,yb);x.lineTo(R,yb);for(const a of X.slice(1,-1)){x.moveTo(a,y0);x.lineTo(a,yb)}x.stroke();
+  /* 照片放在空白列：至少要空 3 列，品項填滿的那張不放 */
+  if(wm.mode==='blank'&&(wm.cut||wm.el)&&pi===pages-1){const free=ROWS-(n-pi*ROWS),e=wm.cut||wm.el;if(free>=3){const k=Math.min((free*rh-5)/e.naturalHeight,190/e.naturalHeight,300/e.naturalWidth),w=e.naturalWidth*k,h=e.naturalHeight*k;x.save();x.globalAlpha=(wm.op||100)/100;x.drawImage(e,SW/2-w/2,yb-h,w,h);x.restore()}}
+  cols.forEach(([k,w],i)=>k==='1斤價'?K(k,X[i]+w/2,y0+hh/2,{al:'center',s:16}):spread(k,X[i]+3,w-6,y0+hh/2));
+  for(let i=0;i<ROWS;i++){const at=pi*ROWS+i,l=q.lines[at],y=y0+hh+i*rh+rh/2+1;T(at+1,X[1]-7,y,{al:'right'});if(at===n)T('＊＊＊以下空白＊＊＊',X[1]+6,y,{w:cols[1][1]-10});if(!l)continue;
+   const num=(v,i)=>T(v,X[i+1]-5,y,{al:'right',w:cols[i][1]-9});
+   T(l.name,X[1]+6,y,{w:cols[1][1]-10});
+   if(l.q!=null)T(n2(l.q)+l.unit,X[2]+62,y,{al:'right',w:58});if(l.unit==='斤'&&l.l)T(n2(l.l)+'兩',X[3]-5,y,{al:'right',w:58});
+   T(l.unit,X[3]+21,y,{al:'center',w:38});num(n2(l.p),4);num(wText(l)&&`1${l.unit}${wText(l)}`,5);num(n2(perJin(l)),6);num(n2(amt(l)),7);
+   const nt=memo(l);if(nt){m.font=`15px ${FD}`;const w=cols[8][1]-8;if(m.measureText(nt).width<=w*1.25)T(nt,X[8]+4,y,{w});else{const h=wrap(nt,Math.max(w,m.measureText(nt).width*11/15/1.9),`11px ${FD}`);h.slice(0,2).forEach((s,k)=>T(s,X[8]+4,y-(h.length>1?6:0)+k*12,{s:11,w}))}}}
+  const last=pi===pages-1,run=q.lines.slice(0,(pi+1)*ROWS).reduce((s,l)=>s+(amt(l)||0),0),yt=yb+18;
+  K('貨款合計：',M+14,yt,{s:16});if(run)T(n2(run)+'元',M+98,yt,{s:16});const off=last?disc(q):0;K('稅額：',M+(off?190:232),yt,{s:16});if(off){K('折讓：',M+242,yt,{s:16});T('-'+n2(off)+'元',M+291,yt,{s:16,w:86})}if(last&&q.fee!=null){K('運費：',M+(off?382:330),yt,{s:16});T(feePr(q),M+(off?431:380),yt,{s:16,w:off?119:176})}if(!last)K('續　下　頁',SW/2+60,yt,{s:16,al:'center'});K('總計：',R-196,yt,{s:16});if(last&&priced)T(n2(grand(q))+'元',R-14,yt,{s:18,b:1,al:'right'});
+  K('會計：',M+14,ye+17,{s:16});K('業務員：',M+232,ye+17,{s:16});K('客戶簽收：',SW/2+80,ye+17,{s:16});
+  let y=ye+43;for(const s of under){T(s,M+4,y);y+=20}for(const s of tail){K(s,M+4,y,{s:16});y+=20}
+  return c})}
+const join=(cs,w,h,ys)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);cs.forEach((s,i)=>{const k=Math.min(1,h/s.height);x.drawImage(s,(w-s.width*k)/2,ys(i),s.width*k,s.height*k)});return c};
+const strip=cs=>join(cs,cs[0].width,cs.reduce((s,c)=>s+c.height,0),i=>i*cs[0].height);
+const sheets=cs=>{const w=SW*S,h=1123*S,per=cs[0].height*2<=h?2:1,o=[];for(let i=0;i<cs.length;i+=per)o.push(join(cs.slice(i,i+per),w,h,k=>k*h/2));return o};
+const blob=(c,t,q)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),t,q));
+async function makePdf(cs){const en=new TextEncoder,out=[];let n=0;const off=[],w=v=>{const b=typeof v==='string'?en.encode(v):v;out.push(b);n+=b.length},obj=(i,s)=>{off[i]=n;w(`${i} 0 obj\n${s}\nendobj\n`)};w('%PDF-1.4\n');
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${cs.length}/Kids[${cs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+ for(const [i,c] of cs.entries()){const a=3+i*3,j=new Uint8Array(await(await blob(c,'image/jpeg',.93)).arrayBuffer()),s='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+  off[a+1]=n;w(`${a+1} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');obj(a+2,`<</Length ${s.length}>>\nstream\n${s}\nendstream`)}
+ const at=n;w(`xref\n0 ${off.length}\n0000000000 65535 f \n`);for(let i=1;i<off.length;i++)w(String(off[i]).padStart(10,'0')+' 00000 n \n');w(`trailer\n<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);return new Blob(out,{type:'application/pdf'})}
+const text=q=>[company.name,'報價單 '+(q.no||''),'客戶：'+mask(q.c),'日期：'+roc(q.date),'',...q.lines.map((l,n)=>`${n+1}. ${l.name} ${l.p==null?'':fmt(l.p)+'元/'+l.unit}${(a=>a.length?`（${a.join('，')}）`:'')([wText(l)&&`1${l.unit}${wText(l)}`,l.unit!=='斤'&&perJin(l)!=null&&`1斤${fmt(perJin(l))}元`].filter(Boolean))}${amt(l)==null?'':` × ${qtyText(l)} = ${fmt(amt(l))}元`}${memo(l)?`（${memo(l)}）`:''}`),(q.fee!=null||disc(q))&&hasAmt(q)?`\n商品合計：${fmt(sum(q))} 元`:'',disc(q)?`贈送折讓：-${fmt(disc(q))} 元`:'',q.fee==null?'':`${hasAmt(q)?'':'\n'}運費：${feePr(q).replace('.00元',' 元')}`,hasAmt(q)?`${q.fee==null&&!disc(q)?'\n':''}總計：${fmt(grand(q))} 元`:'',q.note,company.note].filter((s,i)=>s||i===4).join('\n');
+    return { wm, paint, strip, sheets, blob, makePdf, text, amt, net, disc, grand, feeOf, mask, jl };
+  })();
+
+  /* ---- 店家編輯訂單、產生報價單 ---- */
+  {
+    const oe = document.getElementById("oe"), qv = document.getElementById("qv"), num = (v) => {
+      const t = String(v).normalize("NFKC").replace(/[,\s元%$]/g, "");
+      return t === "" ? null : isFinite(+t) && +t >= 0 ? +t : NaN;
+    };
+    const pu = (u) => !/^(斤|公斤|兩)$/.test(u);
+    let O = null, L = [], shown = null, saving = false, dirty = false;
+    const find = (n) => PROD.find((p) => p.name === n);
+    const jl = (w) => w ? [Math.floor(w + 1e-9), Math.round((w - Math.floor(w + 1e-9)) * 1600) / 100] : [null, null];
+    const Q = (l) => l.u === "斤" ? (l.q || 0) + (l.l || 0) / 16 : l.q || 0;
+    const qline = (l) => ({ name: l.name, unit: l.u === "公斤" ? "KG" : l.u, q: l.q == null && l.u === "斤" ? 0 : l.q, l: l.u === "斤" ? l.l : null, p: l.p, n: l.n || "", gift: l.gift, w: pu(l.u) ? l.w : null, pj: pu(l.u) ? l.pj : null });
+    const quote = () => ({ no: O.no, c: O.name, phone: O.phone, addr: O.vil || O.addr ? `伸港鄉${O.vil}${O.addr}` : "", tax: "", date: O.day, note: ["到貨時間 " + O.slot, O.note].filter(Boolean).join("，"), fee: O.feePct, feeT: "%", lines: L.map(qline) });
+    const amtT = (l) => l.p == null ? "還沒填單價" : l.gift || l.p === 0 ? "贈送" : nt(SGQ.amt(qline(l)) || 0);
+    const inp = (k, v, t, o = "") => `<input data-f="${k}" inputmode="decimal" value="${v == null ? "" : v}" aria-label="${t}" ${o}>`;
+    const row = (l, n) => {
+      const p = find(l.name), us = [.../* @__PURE__ */ new Set([l.u, ...p ? unitsOf(p) : [], ...UNITS, "公斤", "袋", "箱", "支", "個", "塊"].filter(Boolean))], w = jl(l.w), hint = p && p.price != null ? `網站 ${pTxt(p).replace("NT$", "")}/${priceU(p)}` : "";
+      return `<div class="oel" data-n="${n}"><div class="top"><input data-f="name" list="oeProds" value="${esc(l.name)}" aria-label="第 ${n + 1} 項品名" placeholder="品名"><button type="button" data-oex aria-label="移除第 ${n + 1} 項">×</button></div>
+ <div class="oeg"><label>數量<span class="f2">${inp("q", l.q, "數量")}${l.u === "斤" ? "斤" + inp("l", l.l, "兩") + "兩" : ""}</span></label><label>單位<select data-f="u">${us.map((u) => `<option${u === l.u ? " selected" : ""}>${esc(u)}</option>`).join("")}</select></label><label>單價（1 ${esc(l.u)}）${inp("p", l.p, "單價", `placeholder="${esc(hint)}"`)}</label><button type="button" class="gf" data-oeg aria-pressed="${!!l.gift}">贈送</button>
+ ${pu(l.u) ? `<label>1 ${esc(l.u)}多重<span class="f2">${inp("wj", w[0], "幾斤")}斤${inp("wl", w[1], "又幾兩")}兩</span></label><label>1 斤多少錢${inp("pj", l.pj, "1 斤多少錢")}</label>` : ""}<label${pu(l.u) ? "" : ' style="grid-column:span 2"'}>品項備註<input data-f="n" maxlength="30" value="${esc(l.n || "")}"></label></div><p class="am">${amtT(l)}</p></div>`;
+    };
+    const tot = () => {
+      const q = quote(), miss = L.filter((l) => l.p == null).length, d = SGQ.disc(q), f = SGQ.feeOf(q);
+      oe.querySelector(".oet").innerHTML = `總計 ${nt(SGQ.grand(q))}<small>商品 ${nt(SGQ.net(q) + d)}${d ? `，贈送折讓 -${nt(d)}` : ""}${f == null ? "，運費沒填" : `，運費 ${nt(f)}`}${miss ? `，還有 ${miss} 項沒填單價` : ""}</small>`;
+    };
+    const lines = () => {
+      oe.querySelector("#oeL").innerHTML = L.map(row).join("");
+      tot();
+    };
+    const openE = (o) => {
+      O = JSON.parse(JSON.stringify(o));
+      O._was = { edited: o.edited || 0, status: o.status };
+      if (O.feePct == null) O.feePct = O.rate ? Math.round(O.rate * 1e3) / 10 : null;
+      dirty = false;
+      L = (O.items || []).map((i) => {
+        const jin = i.u === "斤", t = Math.round((+i.q || 0) * 1600) / 100, fx = !i.ref && i.amt != null && +i.q > 0 && find(i.name) && priceU(find(i.name)) === i.u ? i.price : null;
+        return { it: i, name: i.name, u: i.u || "斤", q: jin ? Math.floor(t / 16) : +i.q || null, l: jin && t % 16 ? Math.round(t % 16 * 100) / 100 : null, p: i.pr != null ? i.pr : fx, gift: !!i.gift, n: i.n || "", w: i.w || null, pj: i.pj != null ? i.pj : null };
+      });
+      oe.innerHTML = `<form id="oef" autocomplete="off" novalidate><div class="dh"><h3>編輯訂單 ${esc(O.no)}</h3><button type="button" class="x" data-oec aria-label="關閉">×</button></div>
+ <datalist id="oeProds">${PROD.map((p) => `<option value="${esc(p.name)}">`).join("")}</datalist><div id="oeL"></div><button type="button" class="ghost" data-oea>＋ 加一項</button>
+ <div class="kg"><label>運費（商品總價的 %）<input data-o="feePct" inputmode="decimal" value="${O.feePct == null ? "" : O.feePct}" placeholder="可填 0"></label><label>客戶姓名<input data-o="name" maxlength="40" value="${esc(O.name)}"></label><label>電話<input data-o="phone" inputmode="tel" maxlength="20" value="${esc(O.phone)}"></label><label>村別<select data-o="vil"><option value="">不填</option>${VILLAGES.map((v) => `<option${v === O.vil ? " selected" : ""}>${v}</option>`).join("")}</select></label><label>地址<input data-o="addr" maxlength="80" value="${esc(O.addr)}"></label><label>到貨日期<input data-o="day" type="date" value="${esc(O.day)}"></label><label>到貨時間<input data-o="slot" list="oeSlots" maxlength="20" value="${esc(O.slot)}"></label><datalist id="oeSlots">${["14:00–20:00", ...SHOP.slots].map((x) => `<option value="${x}">`).join("")}</datalist><label>備註<input data-o="note" maxlength="200" value="${esc(O.note)}"></label></div>
+ <p class="oet" aria-live="polite"></p><p class="err" role="alert"></p><button class="go" data-oes="q">儲存並產生報價單</button><button type="button" class="ghost" data-oes="s">只儲存</button></form>`;
+      lines();
+      oe.showModal();
+    };
+    const err = (m, f) => {
+      oe.querySelector(".err").textContent = m;
+      if (f) f.focus();
+    };
+    const item = (l) => {
+      const p = find(l.name), i = l.it || {}, q = Math.round(Q(l) * 1e4) / 1e4, same = l.it && l.it.name === l.name && l.it.u === l.u && +l.it.q === q;
+      let b;
+      if (same) b = __spreadValues({}, i);
+      else {
+        const x = p ? __spreadProps(__spreadValues({}, p), { q, u: l.u }) : null, e = x && est2(x);
+        b = { id: p ? p.id : i.name === l.name ? i.id || "" : "", code: p && p.code || "", name: l.name, unit: p && p.unit || l.u, price: p && p.price != null ? p.price : null, ref: !!(p && (p.ref || isRange(p)) && p.price != null), q, u: l.u, amt: x ? amt(x) : null, est: e ? e.v : null, dish: i.dish || [] };
+      }
+      return __spreadProps(__spreadValues({}, b), { pr: l.p, gift: !!l.gift, n: l.n || "", w: l.w || null, pj: l.pj == null ? null : l.pj });
+    };
+    const save = (mode) => __async(null, null, function* () {
+      if (saving) return;
+      const bad = oe.querySelector('[aria-invalid="true"]');
+      if (bad) return err("紅框的格子要填數字。", bad);
+      L = L.filter((l) => l.name.trim() || Q(l) || l.p != null);
+      lines();
+      if (!L.length) return err("還沒有品項。");
+      const cell = (n, k) => oe.querySelector(`.oel[data-n="${n}"] [data-f="${k}"]`), b1 = L.findIndex((l) => !l.name.trim()), b2 = L.findIndex((l) => !(Q(l) > 0)), b3 = L.findIndex((l) => l.p == null);
+      if (b1 >= 0) return err(`第 ${b1 + 1} 項沒有品名。`, cell(b1, "name"));
+      if (b2 >= 0) return err(`「${L[b2].name}」的數量沒填好。`, cell(b2, "q"));
+      if (O.feePct != null && !(O.feePct <= 100)) return err("運費請填 0 到 100。", oe.querySelector("[data-o=feePct]"));
+      if (!String(O.name).trim()) return err("請填客戶姓名。", oe.querySelector("[data-o=name]"));
+      if (!O.day) return err("請選到貨日期。", oe.querySelector("[data-o=day]"));
+      if (mode === "q" && b3 >= 0) return err(`「${L[b3].name}」還沒填單價，填好才能產生報價單。贈送的也請填售價，再按「贈送」。`, cell(b3, "p"));
+      const it = L.map(item), sub = it.reduce((a, i) => a + (i.amt || 0), 0), esub = it.reduce((a, i) => a + (i.est || 0), 0), q = quote();
+      const P = { items: it, n: it.length, sub, fee: 0, rate: 0, total: sub, tbd: it.filter((i) => i.amt == null && !i.ref).length, ref: it.filter((i) => i.ref).length, esub, efee: 0, etotal: esub, nx: it.filter((i) => i.est == null).length, ap: it.some((i) => i.est != null && (i.ref || i.amt == null)), feePct: O.feePct, name: O.name.trim(), phone: O.phone.trim(), vil: O.vil, addr: O.addr.trim(), day: O.day, dayText: dayLabel2(O.day), slot: O.slot.trim() || "14:00–20:00", note: O.note.trim() };
+      if (mode === "q" || O.qAt) {
+        if (b3 >= 0) Object.assign(P, { qAt: null, actSub: null, actTotal: null });
+        else Object.assign(P, { qAt: Date.now(), actSub: SGQ.net(q), actTotal: SGQ.grand(q) });
+      } else if (O.actSub != null) P.actTotal = O.actSub + Math.round(O.actSub * (O.feePct || 0) / 100);
+      saving = true;
+      err("");
+      oe.querySelectorAll("[data-oes]").forEach((b) => b.disabled = true);
+      try {
+        yield Promise.race([window.SG_FB.adminEdit(O._u, O._i, P, O._was, mode === "q" ? "quoted" : "edited_by_shop"), new Promise((_, j) => setTimeout(() => j(new Error("太久沒有回應，請確認網路後再按一次。")), 15e3))]);
+        dirty = false;
+        oe.close();
+        if (mode === "q") openQ(q, O._m);
+      } catch (x) {
+        console.warn(x);
+        const c = String(x && (x.message || x.code) || "");
+        err(/[\u4e00-\u9fff]/.test(c) ? c : /permission/i.test(c) ? "沒有權限，請確認已登入管理員帳號。" : "沒有存進去，請確認網路後再按一次。");
+      }
+      saving = false;
+      oe.querySelectorAll("[data-oes]").forEach((b) => b.disabled = false);
+    });
+    oe.addEventListener("submit", (e) => {
+      e.preventDefault();
+      save("q");
+    });
+    oe.addEventListener("cancel", (e) => {
+      if (dirty && !confirm("還沒儲存，確定要關掉嗎？")) e.preventDefault();
+    });
+    oe.addEventListener("input", (e) => {
+      const t = e.target;
+      dirty = true;
+      err("");
+      if (t.dataset.o) {
+        if (t.dataset.o === "feePct") {
+          const v2 = num(t.value);
+          t.setAttribute("aria-invalid", Number.isNaN(v2));
+          O.feePct = Number.isNaN(v2) ? null : v2;
+          tot();
+        } else O[t.dataset.o] = t.value;
+        return;
+      }
+      const bx = t.closest(".oel");
+      if (!bx) return;
+      const l = L[bx.dataset.n], k = t.dataset.f, g = (x) => bx.querySelector(`[data-f="${x}"]`), put = (x, v2) => {
+        const y = g(x);
+        if (y) y.value = v2 == null ? "" : v2;
+      };
+      if (k === "name" || k === "n") {
+        l[k] = t.value;
+        return;
+      }
+      if (k === "u") return;
+      const v = num(t.value);
+      t.setAttribute("aria-invalid", Number.isNaN(v));
+      const x = Number.isNaN(v) ? null : v;
+      if (k === "wj" || k === "wl") {
+        l.w = (num(g("wj").value) || 0) + (num(g("wl").value) || 0) / 16 || null;
+        if (l.w && l.pj) put("p", l.p = Math.round(l.pj * l.w + 1e-7));
+        else if (l.w && l.p) put("pj", l.pj = +(l.p / l.w).toFixed(2));
+      } else {
+        l[k] = x;
+        if (k === "pj" && l.w && x) put("p", l.p = Math.round(x * l.w + 1e-7));
+        if (k === "p" && l.w && x) put("pj", l.pj = +(x / l.w).toFixed(2));
+      }
+      bx.querySelector(".am").textContent = amtT(l);
+      tot();
+    });
+    oe.addEventListener("change", (e) => {
+      const t = e.target, bx = t.closest(".oel");
+      if (!bx) return;
+      const l = L[bx.dataset.n];
+      if (t.dataset.f === "u") {
+        if (l.u === "斤") l.l = null;
+        l.u = t.value;
+        l.p = l.w = l.pj = null;
+        lines();
+        oe.querySelector(`.oel[data-n="${bx.dataset.n}"] [data-f="p"]`).focus();
+      } else if (t.dataset.f === "name") l.name = l.name.trim();
+    });
+    oe.addEventListener("click", (e) => {
+      const t = e.target.closest("button");
+      if (!t) return;
+      const bx = t.closest(".oel"), n = bx && +bx.dataset.n;
+      if (t.dataset.oec !== void 0) {
+        if (!dirty || confirm("還沒儲存，確定要關掉嗎？")) oe.close();
+      } else if (t.dataset.oes === "s") save("s");
+      else if (t.dataset.oea !== void 0) {
+        dirty = true;
+        L.push({ it: null, name: "", u: "斤", q: null, l: null, p: null, gift: false, n: "", w: null, pj: null });
+        lines();
+        oe.querySelector("#oeL").lastElementChild.querySelector("input").focus();
+      } else if (t.dataset.oex !== void 0) {
+        dirty = true;
+        L.splice(n, 1);
+        lines();
+      } else if (t.dataset.oeg !== void 0) {
+        dirty = true;
+        L[n].gift = !L[n].gift;
+        t.setAttribute("aria-pressed", L[n].gift);
+        bx.querySelector(".am").textContent = amtT(L[n]);
+        tot();
+      }
+    });
+    /* 報價單預覽。頭像只存在這台裝置，不放進公開的網頁檔 */
+    const HK = "sg_qhead", loadHead = () => new Promise((ok) => {
+      let u = "";
+      try {
+        u = localStorage.getItem(HK) || "";
+      } catch (e) {
+      }
+      if (!u) {
+        SGQ.wm.cut = null;
+        return ok();
+      }
+      const i = new Image();
+      i.onload = () => {
+        SGQ.wm.cut = i;
+        ok();
+      };
+      i.onerror = () => ok();
+      i.src = u;
+    });
+    const draw = () => {
+      qv.querySelector("#qvP").replaceChildren(...SGQ.paint(shown).map((c, i) => {
+        const m = new Image();
+        m.src = c.toDataURL("image/png");
+        m.alt = `報價單第 ${i + 1} 張`;
+        return m;
+      }));
+      qv.querySelector("#qvH").textContent = SGQ.wm.cut ? "更換頭像" : "加上老闆頭像";
+    };
+    const pngOf = () => SGQ.blob(SGQ.strip(SGQ.paint(shown)), "image/png");
+    const fname = (x) => `報價單_${SGQ.mask(shown.c) || "客戶"}_${shown.no}.${x}`.replace(/[\\/:*?"<>|]/g, "-");
+    const dl = (b, n) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = n;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1500);
+    };
+    const openQ = (q, mem) => __async(null, null, function* () {
+      shown = q;
+      const share = MOBILE && !!navigator.share;
+      qv.innerHTML = `<div class="dh"><h3>報價單 ${esc(q.no)}</h3><button type="button" class="x" data-q="x" aria-label="關閉">×</button></div><p>${mem ? "已存好，會員在「我的訂單」看得到。要傳 LINE，" : "已存好。要傳 LINE，"}${share ? "按「傳送圖片」。" : "按「複製圖片」，再到 LINE 貼上。"}</p><div class="kbt">${share ? '<button type="button" class="ghost" data-q="share">傳送圖片</button>' : '<button type="button" class="ghost" data-q="img">複製圖片</button>'}<button type="button" class="ghost" data-q="png">存圖片</button><button type="button" class="ghost" data-q="pdf">存 PDF</button><button type="button" class="ghost" data-q="txt">複製文字</button></div><p class="err" id="qvM" role="status"></p><div id="qvP"></div><p><button type="button" class="ghost" id="qvH" data-q="head"></button> <span class="hint">頭像只存在這台裝置，選一次就會記住。</span></p><input type="file" id="qvF" accept="image/*" hidden>`;
+      yield loadHead();
+      draw();
+      qv.showModal();
+    });
+    qv.addEventListener("click", (e) => __async(null, null, function* () {
+      const k = e.target.dataset && e.target.dataset.q, m = (t) => {
+        const x = qv.querySelector("#qvM");
+        if (x) x.textContent = t;
+      };
+      if (!k) return;
+      if (k === "x") return qv.close();
+      if (k === "head") return qv.querySelector("#qvF").click();
+      try {
+        if (k === "img") {
+          yield navigator.clipboard.write([new ClipboardItem({ "image/png": pngOf() })]);
+          m("圖片已複製，到 LINE 貼上就能傳。");
+        } else if (k === "txt") {
+          yield navigator.clipboard.writeText(SGQ.text(shown));
+          m("文字已複製。");
+        } else if (k === "png") dl(yield pngOf(), fname("png"));
+        else if (k === "pdf") dl(yield SGQ.makePdf(SGQ.sheets(SGQ.paint(shown))), fname("pdf"));
+        else if (k === "share") yield navigator.share({ files: [new File([yield pngOf()], fname("png"), { type: "image/png" })] });
+      } catch (x) {
+        if (x && x.name === "AbortError") return;
+        console.warn(x);
+        m(k === "img" ? "這個瀏覽器不能複製圖片，請按「存圖片」。" : k === "share" ? "這裡不能直接傳送，請按「存圖片」。" : "沒有成功，請再按一次。");
+      }
+    }));
+    qv.addEventListener("change", (e) => {
+      const f = e.target.id === "qvF" && e.target.files[0];
+      if (!f) return;
+      const i = new Image(), u = URL.createObjectURL(f);
+      i.onload = () => {
+        const k = Math.min(1, 500 / Math.max(i.width, i.height)), c = document.createElement("canvas");
+        c.width = Math.round(i.width * k);
+        c.height = Math.round(i.height * k);
+        c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        try {
+          localStorage.setItem(HK, c.toDataURL("image/png"));
+        } catch (x) {
+        }
+        loadHead().then(draw);
+      };
+      i.onerror = () => qv.querySelector("#qvM").textContent = "讀不到這張照片，請換一張。";
+      i.src = u;
+    });
+    let odT = 0;
+    const note = (m, undo) => {
+      const u = document.getElementById("odU");
+      clearTimeout(odT);
+      u.textContent = m;
+      if (undo) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "復原";
+        b.onclick = () => {
+          b.disabled = true;
+          undo().then(() => note("訂單已放回來。"), () => note("沒有復原成功，請確認網路。"));
+        };
+        u.append(b);
+      }
+      u.hidden = false;
+      odT = setTimeout(() => u.hidden = true, undo ? 15e3 : 4e3);
+    };
+    document.getElementById("orders").addEventListener("click", (e) => __async(null, null, function* () {
+      const t = e.target.closest("[data-od]");
+      if (!t) return;
+      const o = orders.find((x) => x._u + "|" + x._i === t.dataset.od);
+      if (!o || !confirm(`確定要刪除訂單 ${o.no}（${o.name}）嗎？${o._m ? "\n會員在「我的訂單」也會看不到這張。" : ""}`)) return;
+      t.disabled = true;
+      try {
+        const undo = yield window.SG_FB.adminDel(o._u, o._i, o.no);
+        note(`已刪除 ${o.no}`, undo);
+      } catch (x) {
+        console.warn(x);
+        t.disabled = false;
+        const c = String(x && (x.message || x.code) || "");
+        note(/[\u4e00-\u9fff]/.test(c) ? c : /permission/i.test(c) ? "沒有權限，請確認已登入管理員帳號。" : "沒有刪除成功，請確認網路後再試。");
+      }
+    }));
+    document.getElementById("orders").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-oe]");
+      if (!t) return;
+      const o = orders.find((x) => x._u + "|" + x._i === t.dataset.oe);
+      if (o) openE(o);
     });
   }
   $("#scrim").addEventListener("click", closeD2);
@@ -4364,8 +4797,8 @@ var __async = (__this, __arguments, generator) => {
       return ["訂單明細", `${arg.msg ? `<div class="mbox g">${arg.msg}</div>` : ""}<div class="r" style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">${esc(o.no)}</b>${tag(o)}</div>
  ${o.status === "已取消" ? `<p class="mbox">已取消${o.cancelReason ? "：" + esc(o.cancelReason) : ""}</p>` : `<ol class="mprog">${["已收到", "備貨中", "配送中", "已送達"].map((n, i) => `<li class="${i <= k ? "on" : ""}">${n}</li>`).join("")}</ol>`}
  <div class="mcard"><b>${esc(o.dayText)} ${esc(o.slot)}</b><br>${esc(o.name)}　${esc(maskPhone(o.phone))}<br>伸港鄉${esc(o.vil)} ${esc(maskAddr(o.addr))}${o.note ? "<br>備註：" + esc(o.note) : ""}</div>
- <div class="mcard">${o.items.map((i) => `<div class="mrow"><span>${esc(i.name)}　${G.fmtQ(i.q)}${esc(i.u || "")}</span><span>${i.est == null ? "時價" : (ex ? "" : "約 ") + nt(i.est)}</span></div>`).join("")}</div>
- <div class="mcard"><div class="mrow"><span>${ex ? "" : "預估"}小計</span><span>${nt(o.esub)}</span></div>${o.efee ? `<div class="mrow"><span>${ex ? "" : "預估"}運費（${+((o.rate || 0.1) * 100).toFixed(1)}%）</span><span>${nt(o.efee)}</span></div>` : ""}${!o.efee && !act ? `<p class="hint">${o.feePct === 0 ? "這張訂單免運費。" : "運費依品項另計，報價時告訴你。"}</p>` : ""}<div class="mrow"><b>${ex ? "總額" : "預估總額"}</b><b>${nt(o.etotal)}</b></div>${o.nx ? `<p class="hint">另有 ${o.nx} 項時價，未列入預估。</p>` : ""}${act ? `<div class="mrow"><b>實際應付金額</b><b>${nt(o.actTotal)}</b></div>${o.actSub != null && o.actTotal > o.actSub ? `<p class="hint">菜錢 ${nt(o.actSub)}，運費 ${nt(o.actTotal - o.actSub)}</p>` : ""}${o.paid ? '<p class="hint">✅ 已收款</p>' : ""}` : ""}</div>
+ <div class="mcard">${o.qAt && act ? "<b>報價單</b>" : ""}${o.items.map((i) => o.qAt && act && i.pr != null ? `<div class="mrow"><span>${esc(i.name)}　${G.fmtQ(i.q)}${esc(i.u || "")}　${nt(i.pr)}/${esc(i.u || "")}</span><span>${i.gift || !i.pr ? "贈送" : nt(Math.round(i.pr * i.q + 1e-7))}</span></div>` : `<div class="mrow"><span>${esc(i.name)}　${G.fmtQ(i.q)}${esc(i.u || "")}</span><span>${i.est == null ? "時價" : (ex ? "" : "約 ") + nt(i.est)}</span></div>`).join("")}</div>
+ <div class="mcard">${o.qAt && act ? "" : `<div class="mrow"><span>${ex ? "" : "預估"}小計</span><span>${nt(o.esub)}</span></div>${o.efee ? `<div class="mrow"><span>${ex ? "" : "預估"}運費（${+((o.rate || 0.1) * 100).toFixed(1)}%）</span><span>${nt(o.efee)}</span></div>` : ""}${!o.efee && !act ? `<p class="hint">${o.feePct === 0 ? "這張訂單免運費。" : "運費依品項另計，報價時告訴你。"}</p>` : ""}<div class="mrow"><b>${ex ? "總額" : "預估總額"}</b><b>${nt(o.etotal)}</b></div>${o.nx ? `<p class="hint">另有 ${o.nx} 項時價，未列入預估。</p>` : ""}`}${act ? `<div class="mrow"><b>實際應付金額</b><b>${nt(o.actTotal)}</b></div>${o.actSub != null && o.actTotal > o.actSub ? `<p class="hint">菜錢 ${nt(o.actSub)}，運費 ${nt(o.actTotal - o.actSub)}</p>` : ""}${o.paid ? '<p class="hint">✅ 已收款</p>' : ""}` : ""}</div>
  ${ok ? `<p class="hint">${cutTxt(o.day)} 前可以修改或取消。</p><div class="btns"><button type="button" class="go" data-m="edit">✏️ 修改訂單</button><button type="button" class="ghost" data-m="cancel">取消訂單</button></div>` : ACTIVE.includes(o.status) ? `<p class="mbox">已超過可修改時間，如需協助請聯絡店家。</p>${contact()}` : ""}
  <div class="btns"><button type="button" class="ghost" data-m="again">🔁 再買一次</button>${back("orders", "‹ 回我的訂單")}</div>`];
     },
@@ -4834,7 +5267,7 @@ var __async = (__this, __arguments, generator) => {
       return `<div class="mbox g">登入會員，之後可以自己查訂單、修改或取消。<button type="button" class="ghost" style="margin-top:8px;background:#fff" data-m="flogin">登入／註冊會員</button></div>`;
     },
     adminRow(o) {
-      return `<div class="madm" data-i="${o._i}">${o._m ? '<span class="mtag">會員</span>' : ""}${o.edited ? `<span class="mtag w">客人已修改</span>` : ""}${o.status === "已取消" && o.cancelReason ? `<span class="mtag w">客人取消：${esc(o.cancelReason)}</span>` : ""}<label>實際菜錢<input type="number" min="0" inputmode="numeric" data-act="${esc(o._u)}" value="${o.actSub == null ? "" : +o.actSub}"></label><label>運費<input type="number" min="0" max="100" step="any" inputmode="decimal" data-fee="${esc(o._u)}" value="${o.feePct != null ? +o.feePct : o.rate ? Math.round(o.rate * 100) : ""}" placeholder="可填 0" style="width:84px">%</label><span>${o.actTotal == null ? "" : `應收 <b>${nt(+o.actTotal)}</b>`}</span><label><input type="checkbox" data-paid="${esc(o._u)}"${o.paid ? " checked" : ""}>已收款</label><span class="mm hint"></span></div>`;
+      return `<div class="madm" data-i="${o._i}">${o._m ? '<span class="mtag">會員</span>' : ""}${o.qAt ? o.edited > o.qAt ? `<span class="mtag w">報價後客人又改過，請重新報價</span>` : `<span class="mtag">已報價</span>` : ""}${o.edited && !(o.qAt && o.edited > o.qAt) ? `<span class="mtag w">客人已修改</span>` : ""}${o.status === "已取消" && o.cancelReason ? `<span class="mtag w">客人取消：${esc(o.cancelReason)}</span>` : ""}<label>實際菜錢<input type="number" min="0" inputmode="numeric" data-act="${esc(o._u)}" value="${o.actSub == null ? "" : +o.actSub}"></label><label>運費<input type="number" min="0" max="100" step="any" inputmode="decimal" data-fee="${esc(o._u)}" value="${o.feePct != null ? +o.feePct : o.rate ? Math.round(o.rate * 100) : ""}" placeholder="可填 0" style="width:84px">%</label><span>${o.actTotal == null ? "" : `應收 <b>${nt(+o.actTotal)}</b>`}</span><label><input type="checkbox" data-paid="${esc(o._u)}"${o.paid ? " checked" : ""}>已收款</label><span class="mm hint"></span></div>`;
     }
   };
   acts.flogin = () => {
